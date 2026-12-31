@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="START POINT 2.0 da AAUMinho: feira e plataforma de emprego, empreendedorismo, formação, GIP, Liftoff e bolsa de estágios para a comunidade da Universidade do Minho em Braga e Guimarães.">
+  <link rel="canonical" href="https://startpoint.pt/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_PT">
+  <meta property="og:site_name" content="START POINT AAUMinho">
+  <meta property="og:title" content="START POINT | AAUMinho: Emprego, Empreendedorismo e Formação">
+  <meta property="og:description" content="A maior feira e plataforma de emprego, empreendedorismo e formação da região Norte, em Braga e Guimarães.">
+  <meta property="og:url" content="https://startpoint.pt/">
+  <meta property="og:image" content="https://startpoint.pt/assets/images/hero-summit.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="START POINT | AAUMinho">
+  <meta name="twitter:description" content="Emprego, empreendedorismo, GIP, Liftoff e Academy 2.0 na Universidade do Minho.">
+  <meta name="twitter:image" content="https://startpoint.pt/assets/images/hero-summit.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Event",
+        "name": "START POINT Summit Braga",
+        "startDate": "2026-10-20T10:00:00+01:00",
+        "endDate": "2026-10-21T18:00:00+01:00",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "location": {
+          "@type": "Place",
+          "name": "Pavilhão Desportivo de Gualtar",
+          "address": { "@type": "PostalAddress", "addressLocality": "Braga", "addressCountry": "PT" }
+        },
+        "organizer": { "@type": "Organization", "name": "AAUMinho", "url": "https://startpoint.pt/" }
+      },
+      {
+        "@type": "Event",
+        "name": "START POINT Summit Guimarães",
+        "startDate": "2026-11-18T10:00:00+00:00",
+        "endDate": "2026-11-18T18:00:00+00:00",
+        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "eventStatus": "https://schema.org/EventScheduled",
+        "location": {
+          "@type": "Place",
+          "name": "Multiusos de Guimarães",
+          "address": { "@type": "PostalAddress", "addressLocality": "Guimarães", "addressCountry": "PT" }
+        },
+        "organizer": { "@type": "Organization", "name": "AAUMinho", "url": "https://startpoint.pt/" }
+      }
+    ]
+  }
+  </script>
+  <title>START POINT | AAUMinho: Emprego, Empreendedorismo e Formação</title>
+  <link rel="icon" type="image/png" href="assets/images/logo-startpoint.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+  <!-- Navegação Principal (estilo claro translúcido) -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <button type="button" class="brand-logo" data-brand-slot="startpoint" onclick="app.navigate('home')" aria-label="Voltar ao início START POINT" data-i18n-aria-label="nav.brandAria">
+        <img src="assets/images/logo-startpoint.png" alt="START POINT" class="brand-logo-img" width="40" height="40">
+        <span class="brand-wordmark">
+          <strong>START<br>POINT</strong>
+        </span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Secções principais" data-i18n-aria-label="nav.mainAria">
+        <button type="button" class="nav-tab active" data-view="home" data-i18n="nav.home" onclick="app.navigate('home')">Início</button>
+        <button type="button" class="nav-tab" data-view="activities" onclick="app.navigate('activities')">
+          <span data-i18n="nav.activities">Programa</span>
+          <span class="nav-count-pill" id="nav-activities-count"></span>
+        </button>
+        <button type="button" class="nav-tab" data-view="trainings" onclick="app.navigate('trainings')">
+          <span data-i18n="nav.trainings">Formações</span>
+          <span class="nav-count-pill" id="nav-trainings-count"></span>
+        </button>
+        <button type="button" class="nav-tab" data-view="internships" onclick="app.navigate('internships')">
+          <span data-i18n="nav.internships">Estágios</span>
+          <span class="nav-count-pill" id="nav-internships-count"></span>
+        </button>
+        <button type="button" class="nav-tab" data-view="gip" data-i18n="nav.gip" onclick="app.navigate('gip')">GIP</button>
+        <button type="button" class="nav-tab" data-view="liftoff" data-i18n="nav.liftoff" onclick="app.navigate('liftoff')">Liftoff</button>
+        <button type="button" class="nav-tab" data-view="media" data-i18n="nav.media" onclick="app.navigate('media')">Media</button>
+        <button type="button" class="nav-tab is-hidden" data-view="passport" data-i18n="nav.passport" id="nav-passport-tab" hidden onclick="app.navigate('passport')">Passaporte</button>
+        <button type="button" class="nav-tab" data-view="companies" data-i18n="nav.companies" onclick="app.navigate('companies')">Empresas</button>
+        <button type="button" class="nav-tab is-hidden" data-view="admin" data-i18n="nav.admin" id="nav-admin-tab" hidden onclick="app.navigate('admin')">Admin</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn active" data-lang-btn="pt" aria-pressed="true" onclick="window.StartPointI18n && window.StartPointI18n.setLang('pt')">PT</button>
+          <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false" onclick="window.StartPointI18n && window.StartPointI18n.setLang('en')">EN</button>
+        </div>
+        <div class="nav-social-links" aria-label="Redes sociais START POINT" data-i18n-aria-label="nav.socialAria">
+          <a class="social-icon-btn" href="https://www.instagram.com/startpoint.pt/" target="_blank" rel="noopener noreferrer" aria-label="Instagram START POINT">
+            <svg class="svg-icon svg-icon-sm" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          </a>
+          <a class="social-icon-btn" href="https://www.facebook.com/startpoint.pt/" target="_blank" rel="noopener noreferrer" aria-label="Facebook START POINT">
+            <svg class="svg-icon svg-icon-sm" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+        </div>
+        <button type="button" class="icon-btn" onclick="app.toggleDrawer('notif')" title="Notificações" aria-label="Abrir notificações" data-i18n-title="nav.notifTitle" data-i18n-aria-label="nav.notifAria">
+          <svg class="svg-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="badge-counter is-hidden" id="notif-unread-badge">0</span>
+        </button>
+        <div id="nav-user-slot">
+          <button type="button" class="btn btn-primary btn-sm" data-i18n="nav.signin" onclick="app.openAuthModal('login')">Entrar</button>
+        </div>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Abrir menu de navegação" data-i18n-aria-label="nav.menuOpenAria" onclick="app.toggleMobileMenu()">
+          <svg class="svg-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menu Móvel -->
+  <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Navegação móvel" data-i18n-aria-label="nav.mobileAria" hidden>
+    <div class="mobile-nav-header">
+      <strong>START POINT</strong>
+      <div class="mobile-nav-header-actions">
+        <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn active" data-lang-btn="pt" aria-pressed="true" onclick="window.StartPointI18n && window.StartPointI18n.setLang('pt')">PT</button>
+          <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false" onclick="window.StartPointI18n && window.StartPointI18n.setLang('en')">EN</button>
+        </div>
+        <button type="button" class="icon-btn" onclick="app.closeMobileMenu()" aria-label="Fechar menu de navegação" data-i18n-aria-label="nav.menuCloseAria">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-nav-list">
+      <button type="button" class="nav-tab active" data-view="home" data-i18n="nav.home" onclick="app.navigate('home')">Início</button>
+      <button type="button" class="nav-tab" data-view="activities" data-i18n="nav.activities" onclick="app.navigate('activities')">Programa</button>
+      <button type="button" class="nav-tab" data-view="trainings" data-i18n="nav.trainings" onclick="app.navigate('trainings')">Formações</button>
+      <button type="button" class="nav-tab" data-view="internships" data-i18n="nav.internships" onclick="app.navigate('internships')">Estágios</button>
+      <button type="button" class="nav-tab" data-view="gip" data-i18n="nav.gip" onclick="app.navigate('gip')">GIP</button>
+      <button type="button" class="nav-tab" data-view="liftoff" data-i18n="nav.liftoff" onclick="app.navigate('liftoff')">Liftoff</button>
+      <button type="button" class="nav-tab" data-view="media" data-i18n="nav.media" onclick="app.navigate('media')">Media</button>
+      <button type="button" class="nav-tab is-hidden" data-view="passport" data-i18n="nav.passport" id="mobile-passport-tab" hidden onclick="app.navigate('passport')">Passaporte</button>
+      <button type="button" class="nav-tab" data-view="companies" data-i18n="nav.companies" onclick="app.navigate('companies')">Empresas</button>
+      <button type="button" class="nav-tab is-hidden" data-view="auth" data-i18n="nav.account" onclick="app.navigate('auth')" id="mobile-auth-tab" hidden>A Minha Conta</button>
+      <button type="button" class="nav-tab is-hidden" data-view="admin" data-i18n="nav.adminStudio" id="mobile-admin-tab" hidden onclick="app.navigate('admin')">Estúdio Admin</button>
+      <button type="button" class="btn btn-primary btn-sm mt-3" id="mobile-signin-btn" data-i18n="nav.signin" onclick="app.openAuthModal('login')">Entrar</button>
+      <button type="button" class="btn btn-outline btn-sm mt-3 is-hidden" id="mobile-logout-btn" data-i18n="nav.logout" hidden onclick="app.logout()">Sair</button>
+      <div class="nav-social-links mt-4" aria-label="Redes sociais START POINT" data-i18n-aria-label="nav.socialAria">
+        <a class="social-icon-btn" href="https://www.instagram.com/startpoint.pt/" target="_blank" rel="noopener noreferrer" aria-label="Instagram START POINT">
+          <svg class="svg-icon svg-icon-sm" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        </a>
+        <a class="social-icon-btn" href="https://www.facebook.com/startpoint.pt/" target="_blank" rel="noopener noreferrer" aria-label="Facebook START POINT">
+          <svg class="svg-icon svg-icon-sm" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- ==================== VIEW 1: INÍCIO (CANVAS SEDOSO JUNITEC) ==================== -->
+    <section id="view-home" class="view-section active" aria-labelledby="hero-heading">
+
+      <!-- Fundo orgânico fluido contínuo em roxo START POINT e branco -->
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-4"></span>
+        <span class="silk-wave silk-wave-5"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+
+      <!-- Hero centrado luminoso -->
+      <div class="hero-junitec">
+        <div class="container hero-junitec-inner">
+          <h1 class="hero-junitec-title" id="hero-heading" data-i18n-html="hero.titleHtml">
+            <span class="hero-word">Impulsionamos</span>
+            <span class="hero-word hero-underline">carreiras</span>
+            <span class="hero-word">e</span>
+            <span class="hero-word hero-underline">ideias</span>
+            <span class="hero-word">na</span>
+            <span class="hero-word">Universidade</span>
+            <span class="hero-word">do</span>
+            <span class="hero-word">Minho</span>
+          </h1>
+          <p class="hero-junitec-subtitle" data-i18n="hero.subtitle">
+            Feira e plataforma de emprego, empreendedorismo e formação da AAUMinho.
+          </p>
+          <div class="junitec-cta-row">
+            <button type="button" class="btn btn-primary" id="hero-primary-cta" data-i18n="hero.cta.primary" onclick="app.handleHeroPrimaryCta()">Junta-te a nós</button>
+            <button type="button" class="btn btn-outline" data-i18n="hero.cta.secondary" onclick="app.navigate('internships')">Explorar estágios</button>
+          </div>
+          <p class="hero-dates-line" data-i18n="hero.dates">Braga 20 e 21 out | Guimarães 18 nov</p>
+        </div>
+      </div>
+
+      <!-- Sobre a START POINT (2 colunas) -->
+      <div class="section reveal-item">
+        <div class="container about-junitec">
+          <div class="about-media-box">
+            <img src="assets/images/hero-summit.jpg" alt="Pavilhão Desportivo de Gualtar durante a feira START POINT Summit com estudantes e stands empresariais" data-i18n-alt="home.about.heroAlt" fetchpriority="high" width="1200" height="675">
+            <button type="button" class="about-play-btn" aria-label="Ver vídeo de apresentação START POINT" data-i18n-aria-label="home.about.playAria" onclick="app.openAboutVideoModal()">
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" /></svg>
+            </button>
+          </div>
+
+          <div class="about-content">
+            <h2 class="about-split-heading">
+              <span class="about-brand-lead">START POINT</span>
+              <span class="about-brand-sub" data-i18n="home.about.sub">Emprego, empreendedorismo e formação</span>
+            </h2>
+            <p class="section-subtitle" data-i18n="home.about.desc">
+              Ligamos estudantes e diplomados da Universidade do Minho a empresas de referência, programas de pré-aceleração e apoio profissional através do GIP e do Liftoff.
+            </p>
+            <div class="about-metrics-row" aria-label="Indicadores da 18.ª edição" data-i18n-aria-label="home.about.metricsAria">
+              <div class="about-metric">
+                <strong>+10</strong>
+                <span data-i18n="home.metric.speakers">Oradores</span>
+              </div>
+              <div class="about-metric">
+                <strong>+2.000</strong>
+                <span data-i18n="home.metric.participants">Participantes</span>
+              </div>
+              <div class="about-metric">
+                <strong>+80</strong>
+                <span data-i18n="home.metric.entities">Entidades</span>
+              </div>
+              <div class="about-metric">
+                <strong>+1.000€</strong>
+                <span data-i18n="home.metric.prizes">Em prémios</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Motto Marquee Infinito -->
+      <div class="motto-marquee" aria-label="Pilares da START POINT" data-i18n-aria-label="home.motto.aria">
+        <div class="motto-track">
+          <div class="motto-group">
+            <span class="motto-word" data-i18n="home.motto.1">Emprego.</span>
+            <span class="motto-word motto-word-accent" data-i18n="home.motto.2">Empreendedorismo.</span>
+            <span class="motto-word" data-i18n="home.motto.3">Formação.</span>
+            <span class="motto-word motto-word-accent" data-i18n="home.motto.4">Inovação.</span>
+          </div>
+          <div class="motto-group" aria-hidden="true">
+            <span class="motto-word" data-i18n="home.motto.1">Emprego.</span>
+            <span class="motto-word motto-word-accent" data-i18n="home.motto.2">Empreendedorismo.</span>
+            <span class="motto-word" data-i18n="home.motto.3">Formação.</span>
+            <span class="motto-word motto-word-accent" data-i18n="home.motto.4">Inovação.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bento Split (Summit + 3 hubs) -->
+      <div class="section reveal-item">
+        <div class="container">
+          <div class="bento-junitec">
+            <article class="bento-featured">
+              <div>
+                <h2>START POINT Summit</h2>
+                <p data-i18n="home.bento.summitDesc">Duas cidades, três dias de contacto direto entre estudantes e equipas de recrutamento na Universidade do Minho.</p>
+                <div class="bento-cities-list">
+                  <div class="bento-city-item">
+                    <strong>Braga</strong>
+                    <span data-i18n="home.bento.bragaDates">20 e 21 de outubro, Pavilhão Desportivo de Gualtar</span>
+                  </div>
+                  <div class="bento-city-item">
+                    <strong>Guimarães</strong>
+                    <span data-i18n="home.bento.guiDates">18 de novembro, Multiusos de Guimarães</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-row flex-wrap gap-2 mt-4">
+                <button type="button" class="btn btn-primary btn-sm" data-i18n="home.bento.btnBraga" onclick="app.quickEnrollFromHero('act-mostra-braga')">Acreditar Braga</button>
+                <button type="button" class="btn btn-outline btn-sm" data-i18n="home.bento.btnGui" onclick="app.quickEnrollFromHero('act-mostra-guimaraes')">Acreditar Guimarães</button>
+              </div>
+            </article>
+
+            <div class="bento-stack">
+              <article class="bento-tile bento-tile-gip" role="button" tabindex="0" onclick="app.navigate('gip')" onkeydown="if(event.key==='Enter'||event.key===' ') app.navigate('gip')">
+                <div>
+                  <h3 data-i18n="home.bento.gipTitle">GIP: Inserção Profissional</h3>
+                  <p data-i18n="home.bento.gipDesc">Apoio a currículo, LinkedIn, entrevistas, legislação laboral e ofertas de emprego.</p>
+                </div>
+                <span class="bento-tile-action" data-i18n="home.bento.gipAction">Explorar GIP</span>
+              </article>
+
+              <article class="bento-tile bento-tile-liftoff" role="button" tabindex="0" onclick="app.navigate('liftoff')" onkeydown="if(event.key==='Enter'||event.key===' ') app.navigate('liftoff')">
+                <div>
+                  <h3 data-i18n="home.bento.liftoffTitle">Liftoff: Empreendedorismo</h3>
+                  <p data-i18n="home.bento.liftoffDesc">Pré-aceleração, mentoria e programas para transformar ideias académicas em projetos reais.</p>
+                </div>
+                <span class="bento-tile-action" data-i18n="home.bento.liftoffAction">Explorar Liftoff</span>
+              </article>
+
+              <article class="bento-tile" role="button" tabindex="0" onclick="app.navigate('internships')" onkeydown="if(event.key==='Enter'||event.key===' ') app.navigate('internships')">
+                <div>
+                  <h3 data-i18n="home.bento.internTitle">Bolsa de Estágios e Media</h3>
+                  <p data-i18n="home.bento.internDesc">Alertas seletivos por área de interesse, vídeos, podcasts e magazines digitais.</p>
+                </div>
+                <span class="bento-tile-action" data-i18n="home.bento.internAction">Ver estágios</span>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opiniões e Comentários na Landing Page -->
+      <div class="section quotes-junitec reveal-item" id="home-testimonials">
+        <div class="container">
+          <div class="quotes-junitec-header">
+            <h2 class="section-title" data-i18n="home.quotes.title">O que dizem sobre a START POINT</h2>
+            <p class="section-subtitle" data-i18n="home.quotes.subtitle">Declarações verificadas sobre o evento, o GIP e o Liftoff, com espaço de participação da comunidade.</p>
+          </div>
+
+          <div class="quotes-carousel mb-6" id="home-testimonials-carousel">
+            <div class="quote-stage" id="home-testimonials-grid" aria-live="polite"></div>
+            <div class="quotes-controls">
+              <div class="quotes-nav-group">
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.prevQuote()" data-i18n="home.quotes.prev" aria-label="Opinião anterior" data-i18n-aria-label="home.quotes.prevAria">Anterior</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.nextQuote()" data-i18n="home.quotes.next" aria-label="Próxima opinião" data-i18n-aria-label="home.quotes.nextAria">Seguinte</button>
+              </div>
+              <div class="quotes-dots" id="home-quotes-dots" role="tablist" aria-label="Selecionar opinião" data-i18n-aria-label="home.quotes.dotsAria"></div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-quotes-pause" data-i18n="home.quotes.pause" onclick="app.toggleQuotePause()">Pausar</button>
+            </div>
+          </div>
+
+          <div class="community-form-card" id="community-testimonial-box"></div>
+        </div>
+      </div>
+
+      <!-- Programa em Destaque (estilo Notícias) -->
+      <div class="section reveal-item">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title" data-i18n="home.featured.title">Programa em destaque</h2>
+              <p class="section-subtitle" data-i18n="home.featured.subtitle">Inscrição direta em programas de pré-aceleração, pitch e encontros empresariais.</p>
+            </div>
+            <div class="flex-row flex-wrap gap-2">
+              <button type="button" class="btn btn-outline btn-sm" data-i18n="home.featured.submit" onclick="app.openIdeaModal()">Submeter projeto</button>
+              <button type="button" class="btn btn-dark btn-sm" data-i18n="home.featured.viewAll" onclick="app.navigate('activities')">Ver programa completo</button>
+            </div>
+          </div>
+
+          <div class="news-grid" id="home-featured-activities"></div>
+        </div>
+      </div>
+
+      <!-- Parceiros em Marquee Infinito de Logótipos Reais -->
+      <div class="partners-marquee-section reveal-item" aria-label="Entidades parceiras" data-i18n-aria-label="home.partners.title">
+        <div class="container mb-4">
+          <h2 class="section-title" data-i18n="home.partners.title">Entidades parceiras</h2>
+        </div>
+        <div class="partners-marquee">
+          <div class="partners-track" id="home-partners-track"></div>
+        </div>
+      </div>
+
+      <!-- Perguntas Frequentes -->
+      <div class="section reveal-item">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title" data-i18n="home.faq.title">Perguntas Frequentes</h2>
+            </div>
+          </div>
+          <div class="faq-list" id="home-faq-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PROGRAMA E ATIVIDADES ==================== -->
+    <section id="view-activities" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-brand">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="activities.title">Programa e Atividades</h2>
+            <p data-i18n="activities.subtitle">Consulta a programação completa da START POINT Summit em Braga, Guimarães e Online.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-i18n="common.submitProject" onclick="app.openIdeaModal()">Submeter projeto</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div class="filter-bar">
+            <div class="chip-group" id="activity-city-filters">
+              <button type="button" class="filter-chip active" data-filter="all" data-i18n="common.all" onclick="app.setActivityFilter('all')">Todas</button>
+              <button type="button" class="filter-chip" data-filter="Braga" onclick="app.setActivityFilter('Braga')">Braga</button>
+              <button type="button" class="filter-chip" data-filter="Guimarães" onclick="app.setActivityFilter('Guimarães')">Guimarães</button>
+              <button type="button" class="filter-chip" data-filter="Online" data-i18n="common.online" onclick="app.setActivityFilter('Online')">Online</button>
+              <button type="button" class="filter-chip" data-filter="Empreendedorismo" data-i18n="common.entrepreneurship" onclick="app.setActivityFilter('Empreendedorismo')">Empreendedorismo</button>
+              <button type="button" class="filter-chip" data-filter="mine" data-auth-only="true" data-i18n="common.myRegistrations" onclick="app.setActivityFilter('mine')">As minhas inscrições</button>
+            </div>
+            <input type="search" class="search-input" id="activity-search" placeholder="Pesquisar atividade ou local..." data-i18n-placeholder="activities.searchPlaceholder" aria-label="Pesquisar atividades" data-i18n-aria-label="activities.searchAria" oninput="app.renderActivities()">
+          </div>
+
+          <div class="activities-grid" id="activities-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FORMAÇÕES (INTERNAS E EXTERNAS) ==================== -->
+    <section id="view-trainings" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-brand">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="trainings.title">Formações</h2>
+            <p data-i18n="trainings.subtitle">START POINT Academy 2.0 (PAO 2027): formações internas, externas e sessões inclusivas com caução simbólica devolvida após presença validada via QR.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div class="academy-tracks-section mb-6" id="academy-tracks-container"></div>
+          <div class="filter-bar">
+            <div class="chip-group" id="training-filters">
+              <button type="button" class="filter-chip active" data-tfilter="all" data-i18n="common.all" onclick="app.setTrainingFilter('all')">Todas</button>
+              <button type="button" class="filter-chip" data-tfilter="Interna" data-i18n="trainings.filter.internal" onclick="app.setTrainingFilter('Interna')">Internas</button>
+              <button type="button" class="filter-chip" data-tfilter="Externa" data-i18n="trainings.filter.external" onclick="app.setTrainingFilter('Externa')">Externas</button>
+              <button type="button" class="filter-chip" data-tfilter="Braga" onclick="app.setTrainingFilter('Braga')">Braga</button>
+              <button type="button" class="filter-chip" data-tfilter="Guimarães" onclick="app.setTrainingFilter('Guimarães')">Guimarães</button>
+              <button type="button" class="filter-chip" data-tfilter="Online" data-i18n="common.online" onclick="app.setTrainingFilter('Online')">Online</button>
+              <button type="button" class="filter-chip" data-tfilter="mine" data-auth-only="true" data-i18n="common.myRegistrations" onclick="app.setTrainingFilter('mine')">As minhas inscrições</button>
+            </div>
+            <input type="search" class="search-input" id="training-search" placeholder="Pesquisar formação ou orador..." data-i18n-placeholder="trainings.searchPlaceholder" aria-label="Pesquisar formações" data-i18n-aria-label="trainings.searchAria" oninput="app.renderTrainings()">
+          </div>
+
+          <div class="activities-grid" id="trainings-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: BOLSA DE ESTÁGIOS ==================== -->
+    <section id="view-internships" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-brand">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="internships.title">Bolsa de Estágios e Oportunidades</h2>
+            <p data-i18n="internships.subtitle">Ofertas de estágio curricular, de verão, dissertações em empresa e posições júnior nas entidades parceiras.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div class="filter-bar">
+            <div class="chip-group" id="internship-filters">
+              <button type="button" class="filter-chip active" data-ifilter="all" data-i18n="internships.filter.all" onclick="app.setInternshipFilter('all')">Todas as ofertas</button>
+              <button type="button" class="filter-chip" data-ifilter="matched" data-auth-only="true" data-i18n="internships.filter.matched" onclick="app.setInternshipFilter('matched')">Compatíveis com o meu perfil</button>
+              <button type="button" class="filter-chip" data-ifilter="applied" data-auth-only="true" data-i18n="internships.filter.applied" onclick="app.setInternshipFilter('applied')">Candidaturas submetidas</button>
+            </div>
+            <input type="search" class="search-input" id="internship-search" placeholder="Pesquisar empresa ou curso..." data-i18n-placeholder="internships.searchPlaceholder" aria-label="Pesquisar estágios" data-i18n-aria-label="internships.searchAria" oninput="app.renderInternships()">
+          </div>
+
+          <div class="cards-grid" id="internships-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: GIP (TEMA VERDE E BRANCO) ==================== -->
+    <section id="view-gip" class="view-section theme-gip">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-gip">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="gip.title">GIP: Gabinete de Inserção Profissional</h2>
+            <p data-i18n="gip.subtitle">Apoio especializado da AAUMinho à empregabilidade, preparação para o mercado de trabalho e ligação a entidades empregadoras.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" data-i18n="gip.contact" href="mailto:aaum@aaum.pt">Contactar GIP</a>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div id="gip-hero-panel" class="office-hero mb-6"></div>
+
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" data-i18n="gip.services.title">Serviços de apoio à carreira</h3>
+              <p class="section-subtitle" data-i18n="gip.services.subtitle">Acompanhamento prático disponível nos campi de Gualtar e Azurém.</p>
+            </div>
+          </div>
+          <div class="service-grid mb-6" id="gip-services-grid"></div>
+
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" data-i18n="facilities.heading.gip">Instalações do GIP</h3>
+            </div>
+          </div>
+          <div id="gip-facilities-carousel" class="mb-6"></div>
+
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" data-i18n="gip.team.title">Equipa GIP e Direção AAUMinho</h3>
+            </div>
+          </div>
+          <div class="team-grid mb-6" id="gip-team-grid"></div>
+
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" data-i18n="gip.activities.title">Atividades GIP</h3>
+              <p class="section-subtitle" data-i18n="gip.activities.subtitle">Sessões ativas do gabinete e publicações geridas pelo Estúdio Admin.</p>
+            </div>
+          </div>
+          <div class="activities-grid" id="gip-activities-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: LIFTOFF (TEMA VERDE E BRANCO) ==================== -->
+    <section id="view-liftoff" class="view-section theme-liftoff">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-liftoff">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="liftoff.title">Liftoff: Gabinete de Empreendedorismo</h2>
+            <p data-i18n="liftoff.subtitle">Apoio a ideias académicas desde a validação inicial até ao contacto com incubadoras, mentores e investidores.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-i18n="common.submitProject" onclick="app.openIdeaModal()">Submeter projeto</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div id="liftoff-hero-panel" class="office-hero mb-6"></div>
+
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" data-i18n="liftoff.programs.title">Programas e iniciativas</h3>
+              <p class="section-subtitle" data-i18n="liftoff.programs.subtitle">Percursos estruturados para transformar conhecimento académico em projetos com impacto.</p>
+            </div>
+          </div>
+          <div class="program-grid mb-6" id="liftoff-programs-grid"></div>
+
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" data-i18n="facilities.heading.liftoff">Instalações do Liftoff</h3>
+            </div>
+          </div>
+          <div id="liftoff-facilities-carousel" class="mb-6"></div>
+
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" data-i18n="liftoff.team.title">Equipa Liftoff e Direção AAUMinho</h3>
+            </div>
+          </div>
+          <div class="team-grid mb-6" id="liftoff-team-grid"></div>
+
+          <div class="section-header">
+            <div>
+              <h3 class="section-title" data-i18n="liftoff.activities.title">Atividades Liftoff</h3>
+              <p class="section-subtitle" data-i18n="liftoff.activities.subtitle">Eventos, oficinas e publicações geridas pelo Estúdio Admin.</p>
+            </div>
+          </div>
+          <div class="activities-grid" id="liftoff-activities-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: MEDIA HUB ==================== -->
+    <section id="view-media" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-media">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="media.title">Media Hub</h2>
+            <p data-i18n="media.subtitle">Vídeos, podcasts e magazines digitais da START POINT, do GIP e do Liftoff.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm is-hidden" id="media-admin-shortcut" data-i18n="media.publish" hidden onclick="app.navigate('admin')">Publicar conteúdo</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div class="filter-bar" id="media-filter-bar">
+            <div class="chip-group media-type-tabs" id="media-type-filters">
+              <button type="button" class="filter-chip active" data-mfilter="all" data-i18n="common.allEverything" onclick="app.setMediaFilter('all')">Tudo</button>
+              <button type="button" class="filter-chip" data-mfilter="video" data-i18n="media.filter.video" onclick="app.setMediaFilter('video')">Vídeos</button>
+              <button type="button" class="filter-chip" data-mfilter="podcast" data-i18n="media.filter.podcast" onclick="app.setMediaFilter('podcast')">Podcasts</button>
+              <button type="button" class="filter-chip" data-mfilter="magazine" data-i18n="media.filter.magazine" onclick="app.setMediaFilter('magazine')">Magazines</button>
+            </div>
+            <input type="search" class="search-input" id="media-search" placeholder="Pesquisar vídeo, podcast ou magazine" data-i18n-placeholder="media.searchPlaceholder" aria-label="Pesquisar conteúdos media" data-i18n-aria-label="media.searchAria" oninput="app.renderMedia()">
+          </div>
+
+          <div class="media-grid" id="media-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: PASSAPORTE ACADÉMICO ==================== -->
+    <section id="view-passport" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-brand">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="passport.title">Passaporte Académico START POINT</h2>
+            <p data-i18n="passport.subtitle">Acompanha o teu percurso na 18.ª edição através das etapas concluídas e das presenças validadas em stands.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="passport-enable-notif-btn" data-i18n="passport.enableNotif" onclick="app.enableDesktopNotifications()">Ativar notificações no PC</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div id="passport-public-teaser" class="is-hidden" hidden></div>
+          <div id="passport-authenticated-content">
+          <div class="passport-hero mb-6">
+            <div>
+              <p id="pass-student-tag" data-i18n="passport.guestTag">Sessão de visitante</p>
+              <div class="passport-status-row">
+                <span class="passport-big-fraction" id="pass-fraction">0 / 5</span>
+                <span id="pass-status-title" data-i18n="passport.statusTitle">Etapas concluídas</span>
+              </div>
+              <div class="passport-points-row">
+                <strong id="pass-points-value" data-i18n="passport.pointsValue">0 pontos</strong>
+                <span class="passport-level-badge" id="pass-level-badge" data-i18n="passport.levelDefault">Explorador</span>
+              </div>
+              <div class="flex-between">
+                <span id="pass-stands-count" data-i18n="passport.standsDefault">0 presenças validadas em stands</span>
+                <span id="pass-pct-label" data-i18n="passport.pctDefault">0% concluído</span>
+              </div>
+              <div class="progress-bar-editorial">
+                <div class="progress-bar-editorial-fill" id="pass-progress-bar"></div>
+              </div>
+              <p class="mt-3" data-i18n="passport.heroDesc">Completa o perfil académico, participa no programa oficial e valida presença nos stands para desbloquear benefícios institucionais.</p>
+            </div>
+
+            <div class="qr-checkin-box">
+              <h3 data-i18n="passport.qr.title">Acreditação presencial</h3>
+              <p data-i18n="passport.qr.desc">Os carimbos de stand são atribuídos apenas mediante validação presencial pela equipa AAUMinho ou entidades parceiras em Gualtar e Guimarães.</p>
+              <div class="passport-code-badge" id="pass-personal-code">SP-ESTUDANTE</div>
+              <button type="button" class="btn btn-primary btn-sm w-full" data-i18n="passport.qr.btn" onclick="app.openPersonalQrModal()">Ver o meu Código QR</button>
+            </div>
+          </div>
+
+          <div class="panel-card mb-6">
+            <h3 data-i18n="passport.points.title">Sistema de pontos verificado</h3>
+            <div class="points-rules-grid mt-3">
+              <div class="points-rule-item"><strong>+20 pts</strong><span data-i18n="passport.points.r1">Perfil académico completo</span></div>
+              <div class="points-rule-item"><strong>+50 pts</strong><span data-i18n="passport.points.r2">Presença QR em atividade</span></div>
+              <div class="points-rule-item"><strong>+30 pts</strong><span data-i18n="passport.points.r3">Presença QR em stand</span></div>
+              <div class="points-rule-item"><strong>+25 pts</strong><span data-i18n="passport.points.r4">Candidatura a estágio</span></div>
+            </div>
+          </div>
+
+          <div class="two-col-grid mb-6">
+            <div class="panel-card">
+              <div class="flex-between mb-3">
+                <h3 data-i18n="passport.milestones.title">Etapas do percurso</h3>
+                <span class="text-muted" id="milestones-progress-label" data-i18n="passport.milestones.default">0 de 5 concluídas</span>
+              </div>
+              <div class="milestone-list" id="milestones-list"></div>
+            </div>
+
+            <div class="panel-card">
+              <h3 data-i18n="passport.distinctions.title">Distinções de participação</h3>
+              <div class="distinctions-grid" id="distinctions-grid"></div>
+            </div>
+          </div>
+
+          <div class="panel-card mb-6">
+            <div class="flex-between mb-3">
+              <h3 data-i18n="passport.privileges.title">Benefícios institucionais AAUMinho</h3>
+              <span class="text-muted" id="privileges-unlock-label" data-i18n="passport.privileges.default">Desbloqueados conforme etapas concluídas</span>
+            </div>
+            <div class="privileges-grid" id="privileges-grid"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel-card">
+              <h3 data-i18n="passport.facts.title">Resumo da 18.ª edição</h3>
+              <div id="edition-facts-list"></div>
+            </div>
+            <div class="panel-card">
+              <h3 data-i18n="passport.schools.title">Adesão por unidade orgânica (UMinho)</h3>
+              <div id="engagement-schools"></div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: EMPRESAS ==================== -->
+    <section id="view-companies" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-brand">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="companies.title">Entidades e Parceiros Presentes</h2>
+            <p data-i18n="companies.subtitle">Diretório estruturado das empresas e incubadoras presentes na START POINT Summit.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-i18n="companies.registerBtn" onclick="app.openEmployerModal()">Inscrever empresa</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div class="filter-bar">
+            <div class="chip-group" id="company-city-filters">
+              <button type="button" class="filter-chip active" data-cfilter="all" data-i18n="companies.filter.all" onclick="app.setCompanyFilter('all')">Todas as localizações</button>
+              <button type="button" class="filter-chip" data-cfilter="Braga" data-i18n="companies.filter.braga" onclick="app.setCompanyFilter('Braga')">Braga, Gualtar</button>
+              <button type="button" class="filter-chip" data-cfilter="Guimarães" data-i18n="companies.filter.guimaraes" onclick="app.setCompanyFilter('Guimarães')">Guimarães, Multiusos</button>
+            </div>
+            <input type="search" class="search-input" id="company-search" placeholder="Filtrar por nome ou setor" data-i18n-placeholder="companies.searchPlaceholder" aria-label="Pesquisar empresas" data-i18n-aria-label="companies.searchAria" oninput="app.renderCompanies()">
+          </div>
+
+          <div class="companies-grid" id="companies-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 9: A MINHA CONTA ==================== -->
+    <section id="view-auth" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-brand">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="auth.title">A Minha Conta</h2>
+            <p data-i18n="auth.subtitle">Gere o teu perfil académico, áreas de interesse, acreditações QR e preferências de notificação.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm is-hidden" id="profile-banner-logout" data-i18n="auth.logout" hidden onclick="app.logout()">Terminar sessão</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div id="auth-guest-container" class="panel-card text-center">
+            <h3 data-i18n="auth.guest.title">Inicia sessão para aceder à tua conta</h3>
+            <p class="text-muted mt-3 mb-4" data-i18n="auth.guest.desc">Entra com a tua conta Google ou email para gerires inscrições, estágios compatíveis, passaporte e opiniões.</p>
+            <div class="flex-row flex-wrap gap-2">
+              <button type="button" class="btn btn-primary" data-i18n="auth.guest.loginBtn" onclick="app.openAuthModal('login')">Abrir janela de acesso</button>
+              <button type="button" class="btn btn-outline" data-i18n="auth.guest.registerBtn" onclick="app.openAuthModal('register')">Criar conta</button>
+            </div>
+          </div>
+
+          <div id="auth-profile-container" class="is-hidden" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 10: ESTÚDIO ADMIN (RBAC) ==================== -->
+    <section id="view-admin" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-admin">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="admin.title">Estúdio de Administração</h2>
+            <p data-i18n="admin.subtitle">Gere todas as secções do website, publica magazines, vídeos, podcasts e atividades com pré-visualização imediata.</p>
+          </div>
+          <span class="admin-status-pill is-local" id="admin-mode-pill" data-i18n="admin.modeLocal">Modo local de pré-visualização</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="container">
+          <div id="admin-access-denied" class="admin-access-denied is-hidden" hidden>
+            <h3 data-i18n="admin.denied.title">Acesso reservado a administradores</h3>
+            <p data-i18n="admin.denied.desc">Esta área está protegida por controlo de permissões (RBAC). Inicia sessão com uma conta autorizada para aceder ao Estúdio.</p>
+            <div class="flex-row flex-wrap gap-2 mt-4">
+              <button type="button" class="btn btn-primary" data-i18n="nav.signin" onclick="app.openAuthModal('login')">Entrar</button>
+              <button type="button" class="btn btn-outline" data-i18n="admin.denied.backHome" onclick="app.navigate('home')">Voltar ao início</button>
+            </div>
+          </div>
+
+          <div id="admin-studio-root" class="is-hidden" hidden></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé Full-Bleed estilo Junitec -->
+  <footer class="footer">
+    <div class="container footer-cta-band">
+      <div>
+        <h2 data-i18n="footer.cta.title">Quer recrutar na UMinho?</h2>
+        <p data-i18n="footer.cta.desc">Garanta a presença da sua entidade nas Mostras Empresariais de Braga e Guimarães.</p>
+      </div>
+      <button type="button" class="btn footer-cta-btn" data-i18n="footer.cta.btn" onclick="app.openEmployerModal()">Inscreva a sua empresa</button>
+    </div>
+
+    <div class="container footer-main">
+      <div class="footer-grid">
+        <div>
+          <h3 data-i18n="footer.col.platform">Plataforma</h3>
+          <ul>
+            <li><button type="button" data-i18n="footer.link.activities" onclick="app.navigate('activities')">Programa e atividades</button></li>
+            <li><button type="button" data-i18n="footer.link.internships" onclick="app.navigate('internships')">Bolsa de estágios</button></li>
+            <li><button type="button" data-i18n="footer.link.passport" onclick="app.navigate('passport')">Passaporte académico</button></li>
+            <li><button type="button" data-i18n="footer.link.companies" onclick="app.navigate('companies')">Empresas e parceiros</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 data-i18n="footer.col.ecosystem">Ecossistema AAUMinho</h3>
+          <ul>
+            <li><button type="button" data-i18n="footer.link.gip" onclick="app.navigate('gip')">Gabinete GIP</button></li>
+            <li><button type="button" data-i18n="footer.link.liftoff" onclick="app.navigate('liftoff')">Gabinete Liftoff</button></li>
+            <li><button type="button" data-i18n="footer.link.media" onclick="app.navigate('media')">Media Hub</button></li>
+            <li><button type="button" data-i18n="footer.link.testimonials" onclick="app.navigate('testimonials')">Opiniões</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 data-i18n="footer.col.legal">Legal</h3>
+          <ul>
+            <li><a href="termos.html" data-i18n="footer.link.terms">Termos e Condições</a></li>
+            <li><a href="privacidade.html" data-i18n="footer.link.privacy">Política de Privacidade</a></li>
+            <li><button type="button" data-i18n="footer.link.account" onclick="app.openAuthModal('login')">Área de conta</button></li>
+            <li id="footer-admin-item" class="is-hidden" hidden><button type="button" data-i18n="footer.link.admin" onclick="app.navigate('admin')">Estúdio Admin</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 data-i18n="footer.col.contacts">Contactos</h3>
+          <ul>
+            <li><a href="mailto:startpoint@aaum.pt">startpoint@aaum.pt</a></li>
+            <li><a href="https://www.instagram.com/startpoint.pt/" target="_blank" rel="noopener noreferrer">Instagram @startpoint.pt</a></li>
+            <li><a href="https://www.facebook.com/startpoint.pt/" target="_blank" rel="noopener noreferrer">Facebook @startpoint.pt</a></li>
+            <li><button type="button" data-i18n="footer.link.submitProject" onclick="app.openIdeaModal()">Submeter projeto</button></li>
+            <li><button type="button" data-i18n="footer.link.employerForm" onclick="app.openEmployerModal()">Inscrição de empresas</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="flex-row gap-3">
+          <div class="footer-brand-badges">
+            <img src="assets/images/logo-startpoint.png" alt="START POINT" class="cobrand-logo-img" width="36" height="36">
+            <span class="footer-brand-sep" aria-hidden="true"></span>
+            <img src="assets/images/logo-aauminho.png" alt="AAUMinho" class="cobrand-logo-img" width="36" height="36">
+          </div>
+          <span data-i18n="footer.bottom.org">START POINT, Associação Académica da Universidade do Minho (2026)</span>
+        </div>
+        <div class="footer-legal-links">
+          <a href="termos.html" data-i18n="footer.bottom.terms">Termos</a>
+          <a href="privacidade.html" data-i18n="footer.bottom.privacy">Privacidade</a>
+          <span data-i18n="footer.bottom.cities">Braga e Guimarães</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fundo Escurecido -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="app.closeDrawers()"></div>
+
+  <!-- Gaveta: Notificações -->
+  <aside class="side-drawer" id="notif-drawer" aria-label="Centro de notificações" data-i18n-aria-label="notif.aria">
+    <div class="drawer-header">
+      <div>
+        <strong data-i18n="notif.title">Notificações</strong>
+        <div id="pc-notif-permission-status" data-i18n="notif.status">Alertas em tempo real</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="app.closeDrawers()" aria-label="Fechar notificações" data-i18n-aria-label="notif.closeAria">
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="flex-between mb-3">
+        <span data-i18n="notif.desktopLabel">Notificações no computador</span>
+        <button type="button" class="btn btn-dark btn-sm" id="btn-enable-pc-notif" data-i18n="notif.enableBtn" onclick="app.enableDesktopNotifications()">Ativar no PC</button>
+      </div>
+      <div id="notif-drawer-list"></div>
+    </div>
+  </aside>
+
+  <!-- Modal de Login Único (Co-branded START POINT + AAUMinho, 560px) -->
+  <div class="auth-modal-overlay" id="auth-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden onclick="if(event.target===this) app.closeAuthModal()">
+    <div class="auth-modal-card">
+      <button type="button" class="auth-modal-close" aria-label="Fechar janela de acesso" data-i18n-aria-label="authModal.closeAria" onclick="app.closeAuthModal()">
+        <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+
+      <div class="auth-cobrand">
+        <div class="auth-cobrand-item" data-brand-slot="startpoint">
+          <img src="assets/images/logo-startpoint.png" alt="START POINT" class="cobrand-logo-img" width="44" height="44">
+          <strong>START POINT</strong>
+        </div>
+        <span class="auth-cobrand-sep" aria-hidden="true"></span>
+        <div class="auth-cobrand-item" data-brand-slot="aauminho">
+          <img src="assets/images/logo-aauminho.png" alt="AAUMinho" class="cobrand-logo-img" width="44" height="44">
+          <strong>AAUMinho</strong>
+        </div>
+      </div>
+
+      <h2 class="auth-modal-heading" id="auth-modal-title" data-i18n="authModal.title">Aceder à START POINT</h2>
+      <p class="auth-modal-sub" data-i18n="authModal.sub">Associação Académica da Universidade do Minho</p>
+
+      <button type="button" class="auth-google-btn" id="btn-google-signin" onclick="app.handleGoogleLogin()">
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E" width="20" height="20" alt="" aria-hidden="true">
+        <span id="btn-google-label" data-i18n="authModal.google">Continuar com Google</span>
+      </button>
+
+      <div class="auth-modal-divider" data-i18n="authModal.divider">ou com email</div>
+
+      <div class="auth-modal-tabs" role="tablist" aria-label="Modo de autenticação" data-i18n-aria-label="authModal.tabsAria">
+        <button type="button" role="tab" aria-selected="true" class="auth-switch-btn active" id="tab-btn-login" data-i18n="authModal.tabLogin" onclick="app.switchAuthMode('login')">Iniciar sessão</button>
+        <button type="button" role="tab" aria-selected="false" class="auth-switch-btn" id="tab-btn-register" data-i18n="authModal.tabRegister" onclick="app.switchAuthMode('register')">Criar conta</button>
+      </div>
+
+      <form id="login-form" onsubmit="app.handleLogin(event)" novalidate>
+        <div class="form-group">
+          <label for="login-identifier" data-i18n="authModal.login.idLabel">Email ou número de aluno</label>
+          <input type="text" id="login-identifier" class="form-control" placeholder="Ex.: a104582@alunos.uminho.pt" data-i18n-placeholder="authModal.login.idPlaceholder" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password" data-i18n="authModal.login.passLabel">Palavra-passe</label>
+          <div class="password-field-wrap">
+            <input type="password" id="login-password" class="form-control" placeholder="Introduz a tua palavra-passe" data-i18n-placeholder="authModal.login.passPlaceholder" autocomplete="current-password" required>
+            <button type="button" class="password-toggle-btn" onclick="app.togglePasswordVisibility('login-password', this)" aria-label="Mostrar palavra-passe" data-i18n-aria-label="authModal.login.showPassAria" aria-pressed="false">
+              <svg class="svg-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="auth-forgot-row">
+          <button type="button" class="auth-forgot-link" id="login-forgot-btn" data-i18n="authModal.login.forgot" onclick="app.handlePasswordReset()">Esqueci-me da palavra-passe</button>
+        </div>
+        <p class="form-error is-hidden" id="login-error" role="alert"></p>
+        <p class="form-success is-hidden" id="login-success" role="status"></p>
+        <button type="submit" class="btn btn-primary w-full" data-i18n="authModal.login.submit">Iniciar sessão</button>
+      </form>
+
+      <form id="register-form" class="is-hidden" hidden onsubmit="app.handleRegister(event)" novalidate>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="reg-name" data-i18n="authModal.reg.nameLabel">Nome completo *</label>
+            <input type="text" id="reg-name" class="form-control" placeholder="Ex.: João Silva" data-i18n-placeholder="authModal.reg.namePlaceholder" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-age" data-i18n="authModal.reg.ageLabel">Idade *</label>
+            <input type="number" id="reg-age" class="form-control" min="18" max="100" placeholder="21" required>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="reg-student-number" data-i18n="authModal.reg.studentNumLabel">Número de aluno *</label>
+            <input type="text" id="reg-student-number" class="form-control" placeholder="A104582" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-email" data-i18n="authModal.reg.emailLabel">Email *</label>
+            <input type="email" id="reg-email" class="form-control" placeholder="a104582@alunos.uminho.pt" required>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="reg-password" data-i18n="authModal.reg.passLabel">Palavra-passe *</label>
+            <input type="password" id="reg-password" class="form-control" minlength="6" placeholder="Mínimo 6 caracteres" data-i18n-placeholder="authModal.reg.passPlaceholder" autocomplete="new-password" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-course" data-i18n="authModal.reg.courseLabel">Curso *</label>
+            <select id="reg-course" class="form-control" required></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label-block" data-i18n="authModal.reg.interestsLabel">Áreas de interesse *</span>
+          <div class="interest-selector-grid" id="reg-interests-grid"></div>
+        </div>
+        <div class="notif-pref-box">
+          <label class="toggle-line">
+            <input type="checkbox" id="reg-pref-email" checked>
+            <span data-i18n="authModal.reg.prefEmail">Alertas por email nas minhas áreas</span>
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="reg-pref-pc" checked>
+            <span data-i18n="authModal.reg.prefPc">Notificações no computador</span>
+          </label>
+        </div>
+        <label class="legal-consent-line">
+          <input type="checkbox" id="reg-accept-legal" required>
+          <span data-i18n-html="authModal.reg.legalHtml">Aceito os <a href="termos.html" target="_blank" rel="noopener">Termos e Condições</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
+        </label>
+        <p class="form-error is-hidden" id="register-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary w-full" data-i18n="authModal.reg.submit">Criar conta</button>
+      </form>
+
+      <div class="auth-google-onboarding is-hidden" id="google-onboarding-panel" hidden>
+        <div class="auth-onboarding-notice">
+          <strong data-i18n="authModal.gon.title">Concluir registo e consentimento RGPD</strong>
+          <p class="form-helper" data-i18n="authModal.gon.desc">Como é o teu primeiro acesso com a Google, preenche os teus dados académicos reais e confirma o consentimento antes de criarmos a tua conta.</p>
+        </div>
+        <form id="google-onboarding-form" onsubmit="app.handleGoogleOnboardingSubmit(event)" novalidate>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="gon-name" data-i18n="authModal.reg.nameLabel">Nome completo *</label>
+              <input type="text" id="gon-name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="gon-age" data-i18n="authModal.reg.ageLabel">Idade *</label>
+              <input type="number" id="gon-age" class="form-control" min="18" max="100" placeholder="21" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="gon-student-number" data-i18n="authModal.reg.studentNumLabel">Número de aluno *</label>
+              <input type="text" id="gon-student-number" class="form-control" placeholder="A104582" required>
+            </div>
+            <div class="form-group">
+              <label for="gon-email" data-i18n="authModal.gon.emailLabel">Email Google</label>
+              <input type="email" id="gon-email" class="form-control" readonly>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="gon-course" data-i18n="authModal.reg.courseLabel">Curso *</label>
+            <select id="gon-course" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <span class="form-label-block" data-i18n="authModal.reg.interestsLabel">Áreas de interesse *</span>
+            <div class="interest-selector-grid" id="gon-interests-grid"></div>
+          </div>
+          <div class="notif-pref-box">
+            <label class="toggle-line">
+              <input type="checkbox" id="gon-pref-email" checked>
+              <span data-i18n="authModal.reg.prefEmail">Alertas por email nas minhas áreas</span>
+            </label>
+            <label class="toggle-line">
+              <input type="checkbox" id="gon-pref-pc" checked>
+              <span data-i18n="authModal.reg.prefPc">Notificações no computador</span>
+            </label>
+          </div>
+          <label class="legal-consent-line">
+            <input type="checkbox" id="gon-accept-legal" required>
+            <span data-i18n-html="authModal.gon.legalHtml">Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos e Condições</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> (RGPD).</span>
+          </label>
+          <p class="form-error is-hidden" id="gon-error" role="alert"></p>
+          <div class="auth-onboarding-actions">
+            <button type="submit" class="btn btn-primary" data-i18n="authModal.gon.submit">Concluir conta</button>
+            <button type="button" class="btn btn-outline" data-i18n="common.cancel" onclick="app.cancelGoogleOnboarding()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="auth-demo-strip is-hidden" id="auth-demo-strip" hidden>
+        <p class="form-helper" data-i18n="authModal.demo.label">Modo local de pré-visualização:</p>
+        <div class="flex-row flex-wrap gap-2 mt-3">
+          <button type="button" class="btn btn-outline btn-sm" data-i18n="authModal.demo.student" onclick="app.loginDemoStudent()">Estudante (demo)</button>
+          <button type="button" class="btn btn-outline btn-sm" data-i18n="authModal.demo.admin" onclick="app.loginDemoAdmin()">Admin (demo)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Universal -->
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if(event.target===this) app.closeModal()">
+    <div class="modal-card" id="modal-content"></div>
+  </div>
+
+  <!-- Notificações Flutuantes no Computador -->
+  <div class="pc-toast-container" id="pc-toast-container" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/academy-tracks.js"></script>
+  <script src="js/email-templates.js"></script>
+  <script src="js/qr-utils.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/firebase-service.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

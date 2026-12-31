@@ -1,0 +1,191 @@
+/* START POINT 2.0: Design Tokens (Official START POINT + Junitec Editorial v3 + GIP/Liftoff Green) */
+
+:root {
+  /* Brand & Institutional Palette (START POINT Official) */
+  --color-brand: #362b70;
+  --color-brand-deep: #1f1745;
+  --color-brand-void: #161130;
+  --color-brand-mid: #4a3d91;
+  --color-brand-btn: #4b3b96;
+  --color-brand-btn-hover: #362b70;
+  --color-brand-btn-active: #261d54;
+  --color-brand-soft: rgba(54, 43, 112, 0.08);
+  --color-brand-soft-border: rgba(54, 43, 112, 0.22);
+
+  /* Silky Monochromatic Purple Canvas Ribbons (richer vibrant purple -> long lavender fade) */
+  --color-silk-deep: rgba(63, 38, 148, 0.56);
+  --color-silk-mid: rgba(108, 72, 209, 0.42);
+  --color-silk-soft: rgba(169, 142, 245, 0.34);
+  --color-silk-mist: rgba(226, 215, 255, 0.52);
+  --color-silk-clear: rgba(253, 252, 255, 0);
+  --color-glass-white: rgba(253, 252, 255, 0.88);
+
+  /* Monochromatic START POINT Purple & Lavender Gradients (single hue family ~286-300deg) */
+  --grad-hero-purple: linear-gradient(135deg, #1a123d 0%, #362b70 52%, #4a3c94 100%);
+  --grad-band-purple: linear-gradient(145deg, #21184c 0%, #362b70 100%);
+  --grad-surface-lavender: linear-gradient(180deg, #f3f0fa 0%, #fdfcff 100%);
+
+  /* Thematic Monochromatic Footer Gradients */
+  --grad-footer-brand: linear-gradient(160deg, #533fb0 0%, #362b70 48%, #21184d 100%);
+  --grad-footer-gip: linear-gradient(160deg, #1a945f 0%, #106b43 48%, #0a422a 100%);
+  --grad-footer-liftoff: linear-gradient(160deg, #0095d6 0%, #006896 48%, #003e5c 100%);
+
+  /* Shadows */
+  --shadow-btn: 0 6px 18px rgba(54, 43, 112, 0.22);
+
+  /* Official Coral-Pink Accent */
+  --color-accent: #f24662;
+  --color-accent-ink: #161130;
+  --color-accent-fill: #d4324e;
+  --color-accent-hover: #b4233d;
+  --color-accent-active: #9a1c33;
+  --color-on-accent: #fffafc;
+  --color-accent-secondary: #e11d64;
+  --color-accent-soft: rgba(242, 70, 98, 0.1);
+
+  /* AAUMinho Institutional Blue (shared references) */
+  --color-aaum: #008bc7;
+  --color-aaum-text: #006896;
+  --color-aaum-deep: #004e73;
+  --color-aaum-soft: #e6f5fc;
+
+  /* GIP Dedicated Green & White Theme (#view-gip / .theme-gip) */
+  --color-gip-deep: #0c4a30;
+  --color-gip-primary: #147a4f;
+  --color-gip-hover: #0e613e;
+  --color-gip-soft: #e8f6ef;
+  --color-gip-paper: #f6fbf8;
+  --color-gip-surface: #fcfefd;
+  --color-gip-border: #bde0ce;
+  --color-gip-ink: #0a2e1f;
+  --color-gip-muted: #2d5a45;
+  --color-gip-silk-deep: rgba(12, 110, 68, 0.52);
+  --color-gip-silk-mid: rgba(26, 158, 102, 0.38);
+  --color-gip-silk-soft: rgba(110, 216, 166, 0.34);
+  --color-gip-silk-mist: rgba(208, 245, 227, 0.54);
+  --color-gip-glass: rgba(252, 254, 253, 0.88);
+
+  /* Liftoff Dedicated AAUMinho Blue & White Theme (#view-liftoff / .theme-liftoff) */
+  --color-liftoff-deep: #004569;
+  --color-liftoff-primary: #0077b3;
+  --color-liftoff-hover: #005e8f;
+  --color-liftoff-soft: #e6f4fc;
+  --color-liftoff-paper: #f4fafe;
+  --color-liftoff-surface: #fbfdff;
+  --color-liftoff-border: #b3dcf2;
+  --color-liftoff-ink: #07283b;
+  --color-liftoff-muted: #214e68;
+  --color-liftoff-silk-deep: rgba(0, 94, 148, 0.52);
+  --color-liftoff-silk-mid: rgba(0, 139, 199, 0.38);
+  --color-liftoff-silk-soft: rgba(102, 194, 238, 0.34);
+  --color-liftoff-silk-mist: rgba(204, 235, 250, 0.54);
+  --color-liftoff-glass: rgba(251, 253, 255, 0.88);
+
+  /* Light Surfaces & Glass Layers (tinted toward #362b70, zero pure #fff/#000) */
+  --color-paper: #f7f6fb;
+  --color-surface: #fdfcff;
+  --color-surface-clear: rgba(253, 252, 255, 0);
+  --color-nav-bg: rgba(253, 252, 255, 0.92);
+  --color-glass: rgba(253, 252, 255, 0.78);
+  --color-glass-strong: rgba(253, 252, 255, 0.9);
+  --color-well: #eceaf6;
+  --color-well-clear: rgba(236, 234, 246, 0);
+  --color-border: #d6d2ea;
+  --color-border-strong: #b7b0d6;
+
+  /* Dark Surface Overlays & On-Dark Ink */
+  --color-dark-card: rgba(253, 252, 255, 0.1);
+  --color-dark-card-hover: rgba(253, 252, 255, 0.16);
+  --color-wave-soft: rgba(247, 246, 251, 0.12);
+  --color-wave-line: rgba(247, 246, 251, 0.22);
+
+  /* Ink Hierarchy (all >= 4.5:1 on paper, surface, and well) */
+  --color-ink: #1b1538;
+  --color-ink-secondary: #3f3863;
+  --color-ink-muted: #5c557d;
+
+  /* Semantic Status Tokens */
+  --color-success: #0d7a52;
+  --color-success-soft: #e6f6ef;
+  --color-warning: #8f5600;
+  --color-warning-soft: #fdf4e3;
+  --color-danger: #b4233d;
+  --color-danger-soft: #fdecef;
+
+  /* Dark Surface Overlays & On-Dark Ink */
+  --color-scrim: rgba(22, 17, 48, 0.68);
+  --color-scrim-strong: rgba(22, 17, 48, 0.86);
+  --color-scrim-soft: rgba(22, 17, 48, 0.34);
+  --color-scrim-clear: rgba(22, 17, 48, 0.06);
+  --color-white-soft: rgba(253, 252, 255, 0.14);
+  --color-white-hover: rgba(253, 252, 255, 0.24);
+  --color-white-line: rgba(253, 252, 255, 0.24);
+  --color-ink-on-dark: #f7f6fb;
+  --color-muted-on-dark: #d9d4ee;
+
+  /* Shadows */
+  --color-shadow-sm: rgba(22, 17, 48, 0.07);
+  --color-shadow-md: rgba(22, 17, 48, 0.13);
+  --color-shadow-lg: rgba(22, 17, 48, 0.24);
+  --shadow-sm: 0 4px 14px var(--color-shadow-sm);
+  --shadow-md: 0 12px 26px var(--color-shadow-md);
+  --shadow-lg: 0 18px 36px var(--color-shadow-lg);
+
+  /* Typography (Montserrat + DM Sans) */
+  --font-display: 'Montserrat', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+
+  /* Type Scale */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-title: clamp(1.25rem, 1.8vw, 1.55rem);
+  --text-section: clamp(2rem, 2.9vw, 2.75rem);
+  --text-display: clamp(2.35rem, 4.6vw, 4rem);
+  --text-marquee: clamp(2rem, 3.8vw, 3.2rem);
+
+  /* 4px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-30: 120px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Layout Constants */
+  --container-max: 1260px;
+  --prose-max: 65ch;
+  --nav-height: 72px;
+  --nav-offset: 92px;
+  --control-height: 44px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+
+  /* Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 40;
+  --z-nav: 95;
+  --z-backdrop: 120;
+  --z-drawer: 130;
+  --z-modal: 160;
+  --z-toast: 200;
+}

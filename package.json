@@ -1,0 +1,11 @@
+{
+  "name": "startpoint-2.0",
+  "version": "2.0.0",
+  "private": true,
+  "description": "START POINT 2.0 - AAUMinho Universidade do Minho",
+  "scripts": {
+    "dev": "npx --yes serve . -l 3000",
+    "start": "npx --yes serve . -l 3000",
+    "build": "echo Static site ready"
+  }
+}

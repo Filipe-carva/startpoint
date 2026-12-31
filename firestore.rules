@@ -1,0 +1,993 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — START POINT 2.0 (AAUMinho)
+// ===============================================================
+//
+// Collection: /admins/{uid}
+// Document ID: Firebase Auth UID
+// Management: Strictly via Firebase Console or Admin SDK (no client writes)
+// Fields:
+//   - Managed out-of-band; document existence grants admin privileges.
+//
+// Collection: /users/{uid}
+// Document ID: Firebase Auth UID
+// PII: Contains email, name, age, and studentNumber (strictly owner/admin only)
+// Required Fields:
+//   - name: string (2..120 chars) - Student full name
+//   - age: int (18..100) - Student age
+//   - studentNumber: string (2..30 chars) - Institutional student number
+//   - email: string (valid email, 5..160 chars, immutable on update) - Email address
+//   - course: string (2..120 chars) - Academic course
+//   - interests: list<string> (1..15 items, each 1..60 chars) - Interest area IDs/labels
+//   - prefEmail: bool - Email notification preference
+//   - prefPc: bool - Desktop notification preference
+//   - acceptedLegal: bool (must be true) - Legal terms & privacy acceptance
+// Optional Fields:
+//   - uid: string (must equal path {uid}, immutable on update)
+//   - photoUrl: string ('' | http(s):// URL <= 2048 chars | base64 jpeg/png/webp data URI <= 65000 chars)
+//   - acceptedLegalAt: timestamp (immutable on update)
+//   - createdAt: timestamp (recent on create, immutable on update)
+//   - updatedAt: timestamp (recent when provided)
+//   - enrolledActivities: list (0..100 items)
+//   - appliedInternships: list (0..100 items)
+//   - visitedStands: list (0..100 items; empty on create, admin-only on update)
+//   - checkedInActivities: list (0..100 items; empty on create, admin-only on update)
+//   - points: int (0..100000; only 0 or 20 on create, admin-only on update)
+//   - claimedPrivileges: list (0..50 items)
+//   - completedMilestones: list (0..20 items)
+// Forbidden Fields (rejected by strict allowlist):
+//   - role, isAdmin, admin, permissions, claims, verified, staff
+//
+// Collection: /activities/{id}, /gip_activities/{id}, /liftoff_activities/{id}, /trainings/{id}
+// Document ID: Activity/Training slug/ID
+// Access: Public read, Admin-only write with schema validation
+// Required Fields:
+//   - title: string (1..200 chars)
+// Optional Fields:
+//   - id: string (1..100 chars)
+//   - category: string (0..80 chars)
+//   - scope: string (0..40 chars; e.g. 'Interna', 'Externa')
+//   - city: string (0..80 chars)
+//   - date: string (0..80 chars)
+//   - time: string (0..80 chars)
+//   - location: string (0..200 chars)
+//   - image: string (safe http/https URL or '', <= 2048 chars)
+//   - imageUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - url: string (safe http/https URL or '', <= 2048 chars)
+//   - registrationUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - spotsTotal: int (0..100000)
+//   - spotsTaken: int (0..100000, <= spotsTotal when both present)
+//   - highlight: string (0..200 chars)
+//   - areas: list<string> (0..15 items, each 1..60 chars)
+//   - speaker: string (0..200 chars)
+//   - description: string (0..2000 chars)
+//   - order: int (0..10000)
+//   - active: bool
+//   - createdAt: timestamp (immutable on update)
+//   - updatedAt: timestamp
+//
+// Collection: /internships/{id}
+// Document ID: Internship slug/ID
+// Access: Public read, Admin-only write with schema validation
+// Required Fields:
+//   - title OR role: at least one required (string 1..200 chars each if present)
+// Optional Fields:
+//   - id: string (1..100 chars)
+//   - company: string (1..150 chars)
+//   - tier: string (0..80 chars)
+//   - city: string (0..80 chars)
+//   - modality: string (0..80 chars)
+//   - type: string (0..100 chars)
+//   - stipend: string (0..100 chars)
+//   - postedAt: string (0..80 chars)
+//   - areas: list<string> (0..15 items, each 1..60 chars)
+//   - recommendedCourses: list<string> (0..15 items, each 1..120 chars)
+//   - tags: list<string> (0..15 items, each 1..60 chars)
+//   - description: string (0..2000 chars)
+//   - applyUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - url: string (safe http/https URL or '', <= 2048 chars)
+//   - imageUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - logoUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - order: int (0..10000)
+//   - active: bool
+//   - createdAt: timestamp (immutable on update)
+//   - updatedAt: timestamp
+//
+// Collection: /companies/{id}
+// Document ID: Company slug/ID
+// Access: Public read, Admin-only write with schema validation
+// Required Fields:
+//   - name: string (1..150 chars)
+// Optional Fields:
+//   - id: string (1..100 chars)
+//   - city: string (0..80 chars)
+//   - tier: string (0..80 chars)
+//   - sector: string (0..150 chars)
+//   - openRoles: int (0..1000)
+//   - badge: string (0..8 chars)
+//   - logo: string (safe http/https URL or '', <= 2048 chars)
+//   - website: string (safe http/https URL or '', <= 2048 chars)
+//   - active: bool
+//   - createdAt: timestamp (immutable on update)
+//   - updatedAt: timestamp
+//
+// Collection: /media/{id}
+// Document ID: Media item ID
+// Access: Public read, Admin-only write with schema validation
+// Required Fields:
+//   - title: string (1..200 chars)
+// Optional Fields:
+//   - id: string (1..100 chars)
+//   - description: string (0..2000 chars)
+//   - caption: string (0..500 chars)
+//   - type: string (0..50 chars)
+//   - category: string (0..80 chars)
+//   - url: string (safe http/https URL or '', <= 2048 chars)
+//   - imageUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - thumbnailUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - videoUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - date: string (0..80 chars)
+//   - alt: string (0..200 chars)
+//   - order: int (0..10000)
+//   - active: bool
+//   - createdAt: timestamp (immutable on update)
+//   - updatedAt: timestamp
+//
+// Collection: /testimonials/{id}
+// Document ID: Auto-generated ID
+// Access: Read if approved == true, admin, or authenticated author (authorUid == auth.uid).
+//         Create by authenticated user with approved == false, verified == false, authorUid == auth.uid.
+//         Update/Delete by admin only.
+// Required Fields:
+//   - authorUid: string (must equal auth.uid on create, immutable on update)
+//   - quote: string (10..600 chars)
+//   - author: string (2..100 chars)
+//   - approved: bool (must be false on create)
+//   - verified: bool (must be false on create)
+// Optional Fields:
+//   - role: string (0..100 chars)
+//   - course: string (0..120 chars)
+//   - company: string (0..120 chars)
+//   - year: int (1970..2100)
+//   - avatarUrl: string (safe http/https URL or '', <= 2048 chars)
+//   - createdAt: timestamp (recent on create, immutable on update)
+//   - updatedAt: timestamp
+//
+// Collection: /submissions/{id}
+// Document ID: Auto-generated ID
+// PII: Contains email, contact details, and project/company inquiries (Admin-only read/update/delete)
+// Access: Public create with strict type/size validation; Admin-only read/update/delete.
+// Required Fields (all types):
+//   - type: string in ['startup_idea', 'employer_inquiry'] (immutable on update)
+//   - email: string (valid email, 5..160 chars, immutable on update)
+//   - createdAt: timestamp (recent on create, immutable on update)
+// Conditional Required Fields:
+//   - When type == 'startup_idea': title (2..200 chars), description (10..2000 chars)
+//   - When type == 'employer_inquiry': company (2..150 chars), contact (2..120 chars)
+// Optional Fields:
+//   - program: string (0..150 chars)
+//   - name: string (0..120 chars)
+//   - studentNumber: string (0..30 chars)
+//   - course: string (0..120 chars)
+//   - modality: string (0..150 chars)
+//   - interest: string (0..150 chars)
+//   - message: string (0..2000 chars)
+//   - phone: string (0..40 chars)
+//   - website: string (safe http/https URL or '', <= 2048 chars)
+//   - authorUid: string (if present on create, must match authenticated uid; immutable on update)
+//   - status: string in ['new', 'pending', 'reviewed', 'accepted', 'archived'] (only 'new' allowed on public create)
+//   - adminNotes: string (0..1000 chars, admin-only on update)
+//   - updatedAt: timestamp (admin-only on update)
+//
+// Collection: /applications/{id}
+// Document ID: Auto-generated or composite ID
+// PII: Contains studentName, studentNumber, studentEmail, course (Owner or Admin only)
+// Access: Read by admin or applicant (applicantUid == auth.uid).
+//         Create by authenticated student with status == 'submitted' and no adminNotes/updatedAt.
+//         Update/Delete by admin only (applicantUid, internshipId, studentEmail, createdAt immutable).
+// Required Fields:
+//   - applicantUid: string (1..128 chars, must equal auth.uid on create, immutable)
+//   - internshipId: string (1..100 chars, immutable)
+//   - company: string (1..150 chars)
+//   - role: string (1..200 chars)
+//   - studentName: string (2..120 chars)
+//   - studentNumber: string (2..30 chars)
+//   - studentEmail: string (valid email, 5..160 chars, matches auth email if present, immutable)
+//   - course: string (2..120 chars)
+//   - status: string in ['submitted', 'forwarded', 'reviewed', 'accepted', 'rejected'] ('submitted' on create)
+//   - createdAt: timestamp (recent on create, immutable)
+// Optional Fields:
+//   - interests: list<string> (0..15 items, each 1..60 chars)
+//   - city: string (0..80 chars)
+//   - modality: string (0..80 chars)
+//   - stipend: string (0..100 chars)
+//   - notes: string (0..1000 chars)
+//   - adminNotes: string (0..1000 chars, forbidden on create, admin-only on update)
+//   - updatedAt: timestamp (forbidden on create, admin-only on update)
+//
+// Collection: /registrations/{id}
+// Document ID: {uid}_{activityId} (enforces one registration per student per activity)
+// PII: Contains studentName, studentNumber, studentEmail (Owner or Admin only)
+// Access: Read/Delete by admin or owner (uid == auth.uid).
+//         Create by authenticated student with id == auth.uid + '_' + activityId.
+//         Update by admin only (uid, activityId, createdAt immutable).
+// Required Fields:
+//   - uid: string (1..128 chars, must equal auth.uid on create, immutable)
+//   - activityId: string (1..100 chars, immutable)
+//   - activityTitle: string (1..200 chars)
+//   - studentName: string (2..120 chars)
+//   - studentNumber: string (2..30 chars)
+//   - studentEmail: string (valid email, 5..160 chars, matches auth email if present)
+//   - ticketCode: string (2..80 chars)
+//   - createdAt: timestamp (recent on create, immutable)
+// Optional Fields:
+//   - date: string (0..80 chars)
+//   - location: string (0..200 chars)
+//   - city: string (0..80 chars)
+//   - checkedIn: bool (false or omitted on student create; admin-only to set true)
+//   - checkedInAt: timestamp (forbidden on student create; admin-only on update)
+//   - checkedInBy: string (0..128 chars; forbidden on student create; admin-only on update)
+//
+// Collection: /checkins/{id}
+// Document ID: {studentUid}_{targetId} (enforces one verified check-in per student per target)
+// PII: Contains studentName, studentNumber, studentEmail, course (Owner or Admin only)
+// Access: Read by admin or owner (studentUid == auth.uid).
+//         Create, update, and delete by admin ONLY (never students).
+// Required Fields:
+//   - studentUid: string (1..128 chars, immutable on update)
+//   - studentNumber: string (2..30 chars)
+//   - studentName: string (2..120 chars)
+//   - targetType: string in ['activity', 'stand']
+//   - targetId: string (1..100 chars, immutable on update)
+//   - targetTitle: string (1..200 chars)
+//   - pointsAwarded: int (0..500)
+//   - checkedInBy: string (1..128 chars)
+//   - checkedInAt: timestamp (recent on create, immutable on update)
+// Optional Fields:
+//   - studentEmail: string (valid email, 5..160 chars)
+//   - course: string (0..120 chars)
+//
+// Collection: /mail/{id}
+// Document ID: Auto-generated ID (Firebase Trigger Email extension queue)
+// Access: Read/Update/Delete by admin only.
+//         Create by admin OR authenticated user strictly targeting their own auth token email (no open relay).
+// Required Fields:
+//   - to: string (valid email, 5..160 chars)
+//   - templateType: string in ['welcome', 'internship_match', 'activity_registration',
+//                              'project_submission', 'employer_inquiry', 'passport_benefit']
+//   - message: map with exact keys ['subject', 'html', 'text']
+//       - subject: string (2..200 chars)
+//       - text: string (2..5000 chars)
+//       - html: string (2..25000 chars)
+//   - createdAt: timestamp (recent on create)
+// Optional Fields:
+//   - authorUid: string (1..128 chars, must equal auth.uid on create)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the target document ID
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Check admin status from trusted sources only (custom claim or /admins/{uid})
+    function isAdmin() {
+      return isAuthenticated() &&
+             (request.auth.token.get('admin', false) == true ||
+              exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Validate that the document contains only explicitly allowed keys
+    function hasOnlyAllowedFields(data, allowed) {
+      return data.keys().hasOnly(allowed);
+    }
+
+    // Validate that all required keys exist on the document
+    function hasRequiredFields(data, required) {
+      return data.keys().hasAll(required);
+    }
+
+    // Validate that protected fields are not modified on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate a string's type and length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    // Validate an optional string field
+    function isOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate an optional integer field within inclusive bounds
+    function isOptionalIntRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // Validate an optional boolean field
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // Validate an optional timestamp field
+    function isOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    // Validate that a timestamp is recent (not backdated > 5 min and not in the future)
+    function isRecent(time) {
+      return time is timestamp &&
+             time > request.time - duration.value(5, 'm') &&
+             time <= request.time;
+    }
+
+    // Validate an email address format and max length (<= 160 chars)
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 5 &&
+             email.size() <= 160 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Enforce profile email matches auth token email when token exposes a string email
+    function matchesAuthEmailIfPresent(email) {
+      let tokenEmail = request.auth.token.get('email', null);
+      return tokenEmail == null || !(tokenEmail is string) || email.lower() == tokenEmail.lower();
+    }
+
+    // Validate safe URL: strictly http://, https://, or empty string
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 2048 &&
+             (url == '' ||
+              url.matches('^https?://[A-Za-z0-9.-]+(:[0-9]+)?([/?#][^\\s]*)?$'));
+    }
+
+    // Validate an optional safe URL field
+    function isOptionalUrl(data, field) {
+      return !(field in data) || isValidUrl(data[field]);
+    }
+
+    // Validate safe avatar URL: empty string, http(s):// URL (<= 2048 chars),
+    // or compact base64 image data URI (jpeg/png/webp, <= 65000 chars)
+    function isValidAvatarUrl(url) {
+      return url is string &&
+             (isValidUrl(url) ||
+              (url.size() <= 65000 &&
+               url.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')));
+    }
+
+    // Validate an optional avatar URL field
+    function isOptionalAvatarUrl(data, field) {
+      return !(field in data) || isValidAvatarUrl(data[field]);
+    }
+
+    // Validate a list with explicit size bounds
+    function isValidList(val, minSize, maxSize) {
+      return val is list &&
+             val.size() >= minSize &&
+             val.size() <= maxSize;
+    }
+
+    // Check a single list index is a non-empty bounded string when index exists
+    function isStringItemAt(listVal, idx, maxLen) {
+      return listVal.size() <= idx ||
+             (listVal[idx] is string &&
+              listVal[idx].size() > 0 &&
+              listVal[idx].size() <= maxLen);
+    }
+
+    // Deep inspection for string lists up to 15 items
+    function isValidBoundedStringList(val, minSize, maxSize, maxItemLen) {
+      return isValidList(val, minSize, maxSize) &&
+             maxSize <= 15 &&
+             isStringItemAt(val, 0, maxItemLen) &&
+             isStringItemAt(val, 1, maxItemLen) &&
+             isStringItemAt(val, 2, maxItemLen) &&
+             isStringItemAt(val, 3, maxItemLen) &&
+             isStringItemAt(val, 4, maxItemLen) &&
+             isStringItemAt(val, 5, maxItemLen) &&
+             isStringItemAt(val, 6, maxItemLen) &&
+             isStringItemAt(val, 7, maxItemLen) &&
+             isStringItemAt(val, 8, maxItemLen) &&
+             isStringItemAt(val, 9, maxItemLen) &&
+             isStringItemAt(val, 10, maxItemLen) &&
+             isStringItemAt(val, 11, maxItemLen) &&
+             isStringItemAt(val, 12, maxItemLen) &&
+             isStringItemAt(val, 13, maxItemLen) &&
+             isStringItemAt(val, 14, maxItemLen);
+    }
+
+    // Validate an optional bounded string list (<= 15 items)
+    function isOptionalStringList(data, field, maxSize, maxItemLen) {
+      return !(field in data) || isValidBoundedStringList(data[field], 0, maxSize, maxItemLen);
+    }
+
+    // Validate an optional list with size cap
+    function isOptionalList(data, field, maxSize) {
+      return !(field in data) || isValidList(data[field], 0, maxSize);
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, docUid) {
+      let allowed = [
+        'uid', 'name', 'age', 'studentNumber', 'email', 'course',
+        'interests', 'prefEmail', 'prefPc', 'acceptedLegal',
+        'acceptedLegalAt', 'createdAt', 'updatedAt', 'photoUrl',
+        'enrolledActivities', 'appliedInternships', 'visitedStands',
+        'checkedInActivities', 'points',
+        'claimedPrivileges', 'completedMilestones'
+      ];
+      let required = [
+        'name', 'age', 'studentNumber', 'email', 'course',
+        'interests', 'prefEmail', 'prefPc', 'acceptedLegal'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, required) &&
+             (!('uid' in data) || (data.uid is string && data.uid == docUid)) &&
+             isValidString(data.name, 2, 120) &&
+             (data.age is int && data.age >= 18 && data.age <= 100) &&
+             isValidString(data.studentNumber, 2, 30) &&
+             isValidEmail(data.email) &&
+             isValidString(data.course, 2, 120) &&
+             isValidBoundedStringList(data.interests, 1, 15, 60) &&
+             data.prefEmail is bool &&
+             data.prefPc is bool &&
+             (data.acceptedLegal is bool && data.acceptedLegal == true) &&
+             isOptionalTimestamp(data, 'acceptedLegalAt') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt') &&
+             isOptionalAvatarUrl(data, 'photoUrl') &&
+             isOptionalList(data, 'enrolledActivities', 100) &&
+             isOptionalList(data, 'appliedInternships', 100) &&
+             isOptionalList(data, 'visitedStands', 100) &&
+             isOptionalList(data, 'checkedInActivities', 100) &&
+             isOptionalIntRange(data, 'points', 0, 100000) &&
+             isOptionalList(data, 'claimedPrivileges', 50) &&
+             isOptionalList(data, 'completedMilestones', 20);
+    }
+
+    function isValidActivity(data) {
+      let allowed = [
+        'id', 'title', 'category', 'scope', 'city', 'date', 'time', 'location',
+        'image', 'imageUrl', 'url', 'registrationUrl',
+        'spotsTotal', 'spotsTaken', 'highlight', 'areas', 'speaker',
+        'description', 'order', 'active', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, ['title']) &&
+             isValidString(data.title, 1, 200) &&
+             isOptionalString(data, 'id', 1, 100) &&
+             isOptionalString(data, 'category', 0, 80) &&
+             isOptionalString(data, 'scope', 0, 40) &&
+             isOptionalString(data, 'city', 0, 80) &&
+             isOptionalString(data, 'date', 0, 80) &&
+             isOptionalString(data, 'time', 0, 80) &&
+             isOptionalString(data, 'location', 0, 200) &&
+             isOptionalUrl(data, 'image') &&
+             isOptionalUrl(data, 'imageUrl') &&
+             isOptionalUrl(data, 'url') &&
+             isOptionalUrl(data, 'registrationUrl') &&
+             isOptionalIntRange(data, 'spotsTotal', 0, 100000) &&
+             isOptionalIntRange(data, 'spotsTaken', 0, 100000) &&
+             (!('spotsTotal' in data) || !('spotsTaken' in data) || data.spotsTaken <= data.spotsTotal) &&
+             isOptionalString(data, 'highlight', 0, 200) &&
+             isOptionalStringList(data, 'areas', 15, 60) &&
+             isOptionalString(data, 'speaker', 0, 200) &&
+             isOptionalString(data, 'description', 0, 2000) &&
+             isOptionalIntRange(data, 'order', 0, 10000) &&
+             isOptionalBool(data, 'active') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidInternship(data) {
+      let allowed = [
+        'id', 'title', 'role', 'company', 'tier', 'city', 'modality',
+        'type', 'stipend', 'postedAt', 'areas', 'recommendedCourses',
+        'tags', 'description', 'applyUrl', 'url', 'imageUrl', 'logoUrl',
+        'order', 'active', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+             ('title' in data || 'role' in data) &&
+             isOptionalString(data, 'title', 1, 200) &&
+             isOptionalString(data, 'role', 1, 200) &&
+             isOptionalString(data, 'id', 1, 100) &&
+             isOptionalString(data, 'company', 1, 150) &&
+             isOptionalString(data, 'tier', 0, 80) &&
+             isOptionalString(data, 'city', 0, 80) &&
+             isOptionalString(data, 'modality', 0, 80) &&
+             isOptionalString(data, 'type', 0, 100) &&
+             isOptionalString(data, 'stipend', 0, 100) &&
+             isOptionalString(data, 'postedAt', 0, 80) &&
+             isOptionalStringList(data, 'areas', 15, 60) &&
+             isOptionalStringList(data, 'recommendedCourses', 15, 120) &&
+             isOptionalStringList(data, 'tags', 15, 60) &&
+             isOptionalString(data, 'description', 0, 2000) &&
+             isOptionalUrl(data, 'applyUrl') &&
+             isOptionalUrl(data, 'url') &&
+             isOptionalUrl(data, 'imageUrl') &&
+             isOptionalUrl(data, 'logoUrl') &&
+             isOptionalIntRange(data, 'order', 0, 10000) &&
+             isOptionalBool(data, 'active') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidCompany(data) {
+      let allowed = [
+        'id', 'name', 'city', 'tier', 'sector', 'openRoles',
+        'badge', 'logo', 'website', 'active', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, ['name']) &&
+             isValidString(data.name, 1, 150) &&
+             isOptionalString(data, 'id', 1, 100) &&
+             isOptionalString(data, 'city', 0, 80) &&
+             isOptionalString(data, 'tier', 0, 80) &&
+             isOptionalString(data, 'sector', 0, 150) &&
+             isOptionalIntRange(data, 'openRoles', 0, 1000) &&
+             isOptionalString(data, 'badge', 0, 8) &&
+             isOptionalUrl(data, 'logo') &&
+             isOptionalUrl(data, 'website') &&
+             isOptionalBool(data, 'active') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidMedia(data) {
+      let allowed = [
+        'id', 'title', 'description', 'caption', 'type', 'category',
+        'url', 'imageUrl', 'thumbnailUrl', 'videoUrl', 'date', 'alt',
+        'order', 'active', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, ['title']) &&
+             isValidString(data.title, 1, 200) &&
+             isOptionalString(data, 'id', 1, 100) &&
+             isOptionalString(data, 'description', 0, 2000) &&
+             isOptionalString(data, 'caption', 0, 500) &&
+             isOptionalString(data, 'type', 0, 50) &&
+             isOptionalString(data, 'category', 0, 80) &&
+             isOptionalUrl(data, 'url') &&
+             isOptionalUrl(data, 'imageUrl') &&
+             isOptionalUrl(data, 'thumbnailUrl') &&
+             isOptionalUrl(data, 'videoUrl') &&
+             isOptionalString(data, 'date', 0, 80) &&
+             isOptionalString(data, 'alt', 0, 200) &&
+             isOptionalIntRange(data, 'order', 0, 10000) &&
+             isOptionalBool(data, 'active') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidTestimonial(data) {
+      let allowed = [
+        'authorUid', 'quote', 'author', 'approved', 'verified',
+        'role', 'course', 'company', 'year', 'avatarUrl',
+        'createdAt', 'updatedAt'
+      ];
+      let required = ['authorUid', 'quote', 'author', 'approved', 'verified'];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, required) &&
+             isValidString(data.authorUid, 1, 128) &&
+             isValidString(data.quote, 10, 600) &&
+             isValidString(data.author, 2, 100) &&
+             data.approved is bool &&
+             data.verified is bool &&
+             isOptionalString(data, 'role', 0, 100) &&
+             isOptionalString(data, 'course', 0, 120) &&
+             isOptionalString(data, 'company', 0, 120) &&
+             isOptionalIntRange(data, 'year', 1970, 2100) &&
+             isOptionalUrl(data, 'avatarUrl') &&
+             isOptionalTimestamp(data, 'createdAt') &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidSubmission(data) {
+      let allowed = [
+        'type', 'email', 'createdAt',
+        'title', 'program', 'description', 'name', 'studentNumber', 'course',
+        'company', 'contact', 'modality', 'interest', 'message', 'phone', 'website',
+        'authorUid', 'status', 'adminNotes', 'updatedAt'
+      ];
+      let required = ['type', 'email', 'createdAt'];
+      let validStatuses = ['new', 'pending', 'reviewed', 'accepted', 'archived'];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, required) &&
+             data.type in ['startup_idea', 'employer_inquiry'] &&
+             isValidEmail(data.email) &&
+             data.createdAt is timestamp &&
+             (
+               (data.type == 'startup_idea' &&
+                hasRequiredFields(data, ['title', 'description']) &&
+                isValidString(data.title, 2, 200) &&
+                isValidString(data.description, 10, 2000) &&
+                isOptionalString(data, 'company', 0, 150) &&
+                isOptionalString(data, 'contact', 0, 120)) ||
+               (data.type == 'employer_inquiry' &&
+                hasRequiredFields(data, ['company', 'contact']) &&
+                isValidString(data.company, 2, 150) &&
+                isValidString(data.contact, 2, 120) &&
+                isOptionalString(data, 'title', 0, 200) &&
+                isOptionalString(data, 'description', 0, 2000))
+             ) &&
+             isOptionalString(data, 'program', 0, 150) &&
+             isOptionalString(data, 'name', 0, 120) &&
+             isOptionalString(data, 'studentNumber', 0, 30) &&
+             isOptionalString(data, 'course', 0, 120) &&
+             isOptionalString(data, 'modality', 0, 150) &&
+             isOptionalString(data, 'interest', 0, 150) &&
+             isOptionalString(data, 'message', 0, 2000) &&
+             isOptionalString(data, 'phone', 0, 40) &&
+             isOptionalUrl(data, 'website') &&
+             isOptionalString(data, 'authorUid', 1, 128) &&
+             (!('status' in data) || data.status in validStatuses) &&
+             isOptionalString(data, 'adminNotes', 0, 1000) &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidApplication(data) {
+      let allowed = [
+        'applicantUid', 'internshipId', 'company', 'role',
+        'studentName', 'studentNumber', 'studentEmail', 'course',
+        'status', 'createdAt',
+        'interests', 'city', 'modality', 'stipend', 'notes',
+        'adminNotes', 'updatedAt'
+      ];
+      let required = [
+        'applicantUid', 'internshipId', 'company', 'role',
+        'studentName', 'studentNumber', 'studentEmail', 'course',
+        'status', 'createdAt'
+      ];
+      let validStatuses = ['submitted', 'forwarded', 'reviewed', 'accepted', 'rejected'];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, required) &&
+             isValidString(data.applicantUid, 1, 128) &&
+             isValidString(data.internshipId, 1, 100) &&
+             isValidString(data.company, 1, 150) &&
+             isValidString(data.role, 1, 200) &&
+             isValidString(data.studentName, 2, 120) &&
+             isValidString(data.studentNumber, 2, 30) &&
+             isValidEmail(data.studentEmail) &&
+             isValidString(data.course, 2, 120) &&
+             (data.status is string && data.status in validStatuses) &&
+             data.createdAt is timestamp &&
+             isOptionalStringList(data, 'interests', 15, 60) &&
+             isOptionalString(data, 'city', 0, 80) &&
+             isOptionalString(data, 'modality', 0, 80) &&
+             isOptionalString(data, 'stipend', 0, 100) &&
+             isOptionalString(data, 'notes', 0, 1000) &&
+             isOptionalString(data, 'adminNotes', 0, 1000) &&
+             isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidRegistration(data) {
+      let allowed = [
+        'uid', 'activityId', 'activityTitle', 'studentName',
+        'studentNumber', 'studentEmail', 'ticketCode', 'createdAt',
+        'date', 'location', 'city',
+        'checkedIn', 'checkedInAt', 'checkedInBy'
+      ];
+      let required = [
+        'uid', 'activityId', 'activityTitle', 'studentName',
+        'studentNumber', 'studentEmail', 'ticketCode', 'createdAt'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, required) &&
+             isValidString(data.uid, 1, 128) &&
+             isValidString(data.activityId, 1, 100) &&
+             isValidString(data.activityTitle, 1, 200) &&
+             isValidString(data.studentName, 2, 120) &&
+             isValidString(data.studentNumber, 2, 30) &&
+             isValidEmail(data.studentEmail) &&
+             isValidString(data.ticketCode, 2, 80) &&
+             data.createdAt is timestamp &&
+             isOptionalString(data, 'date', 0, 80) &&
+             isOptionalString(data, 'location', 0, 200) &&
+             isOptionalString(data, 'city', 0, 80) &&
+             isOptionalBool(data, 'checkedIn') &&
+             isOptionalTimestamp(data, 'checkedInAt') &&
+             isOptionalString(data, 'checkedInBy', 0, 128);
+    }
+
+    function isValidCheckin(data) {
+      let allowed = [
+        'studentUid', 'studentNumber', 'studentName', 'targetType',
+        'targetId', 'targetTitle', 'pointsAwarded', 'checkedInBy',
+        'checkedInAt', 'studentEmail', 'course'
+      ];
+      let required = [
+        'studentUid', 'studentNumber', 'studentName', 'targetType',
+        'targetId', 'targetTitle', 'pointsAwarded', 'checkedInBy',
+        'checkedInAt'
+      ];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, required) &&
+             isValidString(data.studentUid, 1, 128) &&
+             isValidString(data.studentNumber, 2, 30) &&
+             isValidString(data.studentName, 2, 120) &&
+             (data.targetType is string && data.targetType in ['activity', 'stand']) &&
+             isValidString(data.targetId, 1, 100) &&
+             isValidString(data.targetTitle, 1, 200) &&
+             (data.pointsAwarded is int && data.pointsAwarded >= 0 && data.pointsAwarded <= 500) &&
+             isValidString(data.checkedInBy, 1, 128) &&
+             data.checkedInAt is timestamp &&
+             (!('studentEmail' in data) || isValidEmail(data.studentEmail)) &&
+             isOptionalString(data, 'course', 0, 120);
+    }
+
+    function isValidMail(data) {
+      let allowed = ['to', 'templateType', 'message', 'authorUid', 'createdAt'];
+      let required = ['to', 'templateType', 'message', 'createdAt'];
+      let validTemplates = [
+        'welcome', 'internship_match', 'activity_registration',
+        'project_submission', 'employer_inquiry', 'passport_benefit'
+      ];
+      let messageKeys = ['subject', 'html', 'text'];
+      return hasOnlyAllowedFields(data, allowed) &&
+             hasRequiredFields(data, required) &&
+             isValidEmail(data.to) &&
+             (data.templateType is string && data.templateType in validTemplates) &&
+             data.message is map &&
+             data.message.keys().hasOnly(messageKeys) &&
+             data.message.keys().hasAll(messageKeys) &&
+             isValidString(data.message.subject, 2, 200) &&
+             isValidString(data.message.text, 2, 5000) &&
+             isValidString(data.message.html, 2, 25000) &&
+             isOptionalString(data, 'authorUid', 1, 128) &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Admin registry: strictly managed via Firebase Console or Admin SDK
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Student profiles (contains PII — owner or admin only)
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isOwner(uid) &&
+                       isValidUser(request.resource.data, uid) &&
+                       matchesAuthEmailIfPresent(request.resource.data.email) &&
+                       (!('points' in request.resource.data) || request.resource.data.points in [0, 20]) &&
+                       (!('visitedStands' in request.resource.data) || request.resource.data.visitedStands.size() == 0) &&
+                       (!('checkedInActivities' in request.resource.data) || request.resource.data.checkedInActivities.size() == 0) &&
+                       (!('createdAt' in request.resource.data) || isRecent(request.resource.data.createdAt)) &&
+                       (!('updatedAt' in request.resource.data) || isRecent(request.resource.data.updatedAt)) &&
+                       (!('acceptedLegalAt' in request.resource.data) || isRecent(request.resource.data.acceptedLegalAt));
+
+      allow update: if (isOwner(uid) || isAdmin()) &&
+                       isValidUser(request.resource.data, uid) &&
+                       request.resource.data.email == resource.data.email &&
+                       areImmutableFieldsUnchanged(['uid', 'createdAt', 'acceptedLegalAt']) &&
+                       (isAdmin() || areImmutableFieldsUnchanged(['points', 'visitedStands', 'checkedInActivities'])) &&
+                       (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['updatedAt']) ||
+                        !('updatedAt' in request.resource.data) ||
+                        isRecent(request.resource.data.updatedAt));
+
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // Public catalog collections (explicitly public read; admin-only write)
+    match /activities/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidActivity(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidActivity(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /gip_activities/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidActivity(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidActivity(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /liftoff_activities/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidActivity(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidActivity(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /trainings/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidActivity(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidActivity(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /internships/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidInternship(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidInternship(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /companies/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidCompany(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidCompany(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /media/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidMedia(request.resource.data);
+      allow update: if isAdmin() &&
+                       isValidMedia(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Testimonials: moderated queue (public read only when approved)
+    match /testimonials/{id} {
+      allow read: if resource.data.approved == true ||
+                     isAdmin() ||
+                     (isAuthenticated() && resource.data.authorUid == request.auth.uid);
+
+      allow create: if isAuthenticated() &&
+                       isValidTestimonial(request.resource.data) &&
+                       request.resource.data.approved == false &&
+                       request.resource.data.verified == false &&
+                       request.resource.data.authorUid == request.auth.uid &&
+                       (!('createdAt' in request.resource.data) || isRecent(request.resource.data.createdAt)) &&
+                       (!('updatedAt' in request.resource.data) || isRecent(request.resource.data.updatedAt));
+
+      allow update: if isAdmin() &&
+                       isValidTestimonial(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['authorUid', 'createdAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Startup ideas & employer inquiries (public create, admin-only triage)
+    match /submissions/{id} {
+      allow read: if isAdmin();
+
+      allow create: if isValidSubmission(request.resource.data) &&
+                       isRecent(request.resource.data.createdAt) &&
+                       !('adminNotes' in request.resource.data) &&
+                       !('updatedAt' in request.resource.data) &&
+                       (!('status' in request.resource.data) || request.resource.data.status == 'new') &&
+                       (!('authorUid' in request.resource.data) ||
+                        (isAuthenticated() && request.resource.data.authorUid == request.auth.uid));
+
+      allow update: if isAdmin() &&
+                       isValidSubmission(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['type', 'email', 'createdAt', 'authorUid']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Internship applications (owner or admin read; authenticated create; admin-only triage)
+    match /applications/{id} {
+      allow read: if isAdmin() ||
+                     (isAuthenticated() && resource.data.applicantUid == request.auth.uid);
+
+      allow create: if isAuthenticated() &&
+                       isValidApplication(request.resource.data) &&
+                       request.resource.data.applicantUid == request.auth.uid &&
+                       matchesAuthEmailIfPresent(request.resource.data.studentEmail) &&
+                       request.resource.data.status == 'submitted' &&
+                       isRecent(request.resource.data.createdAt) &&
+                       !('adminNotes' in request.resource.data) &&
+                       !('updatedAt' in request.resource.data);
+
+      allow update: if isAdmin() &&
+                       isValidApplication(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['applicantUid', 'internshipId', 'studentEmail', 'createdAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Activity registrations (composite ID {uid}_{activityId}; owner can read/create/cancel)
+    match /registrations/{id} {
+      allow read: if isAdmin() ||
+                     (isAuthenticated() && resource.data.uid == request.auth.uid);
+
+      allow create: if isAuthenticated() &&
+                       isValidRegistration(request.resource.data) &&
+                       request.resource.data.uid == request.auth.uid &&
+                       id == request.auth.uid + '_' + request.resource.data.activityId &&
+                       matchesAuthEmailIfPresent(request.resource.data.studentEmail) &&
+                       (!('checkedIn' in request.resource.data) || request.resource.data.checkedIn == false) &&
+                       !('checkedInAt' in request.resource.data) &&
+                       !('checkedInBy' in request.resource.data) &&
+                       isRecent(request.resource.data.createdAt);
+
+      allow update: if isAdmin() &&
+                       isValidRegistration(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['uid', 'activityId', 'createdAt']);
+
+      allow delete: if isAdmin() ||
+                       (isAuthenticated() && resource.data.uid == request.auth.uid);
+    }
+
+    // Verified QR check-ins (composite ID {studentUid}_{targetId}; admin-only writes)
+    match /checkins/{id} {
+      allow read: if isAdmin() ||
+                     (isAuthenticated() && resource.data.studentUid == request.auth.uid);
+
+      allow create: if isAdmin() &&
+                       isValidCheckin(request.resource.data) &&
+                       id == request.resource.data.studentUid + '_' + request.resource.data.targetId &&
+                       isRecent(request.resource.data.checkedInAt);
+
+      allow update: if isAdmin() &&
+                       isValidCheckin(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['studentUid', 'targetId', 'checkedInAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Trigger Email queue (strictly anti-spam / no open relay)
+    match /mail/{id} {
+      allow read: if isAdmin();
+
+      allow create: if isValidMail(request.resource.data) &&
+                       isRecent(request.resource.data.createdAt) &&
+                       (!('authorUid' in request.resource.data) ||
+                        (isAuthenticated() && request.resource.data.authorUid == request.auth.uid)) &&
+                       (isAdmin() ||
+                        (isAuthenticated() &&
+                         request.auth.token.get('email', null) is string &&
+                         request.resource.data.to is string &&
+                         matchesAuthEmailIfPresent(request.resource.data.to)));
+
+      allow update: if isAdmin() &&
+                       isValidMail(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt', 'authorUid']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Default deny-all fallback for any unmatched collection or subcollection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
