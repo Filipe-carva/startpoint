@@ -28,7 +28,7 @@ window.STARTPOINT_DATA = {
         city: 'Braga',
         dates: '20 e 21 de outubro de 2026',
         venue: 'Pavilhão Desportivo de Gualtar',
-        scope: 'Mostra Empresarial, Conferências, Demo Day Startup Point e Speed Interviews'
+        scope: 'Mostra Empresarial, Conferências, Demo Day START POINT e Speed Interviews'
       },
       {
         city: 'Guimarães',
@@ -243,7 +243,7 @@ window.STARTPOINT_DATA = {
       },
       {
         id: 'prog-startup-point',
-        name: 'Startup Point x Startup Braga',
+        name: 'START POINT x Startup Braga',
         stage: 'Pré-aceleração',
         description: 'Programa conjunto com a Startup Braga que apoia equipas académicas até ao Demo Day na START POINT Summit.'
       },
@@ -421,7 +421,7 @@ window.STARTPOINT_DATA = {
     { id: 'comp-base-infineon', name: 'Infineon', city: 'Braga', tier: 'Silver', sector: 'Semicondutores e Sistemas Embebidos', badge: 'IF', logo: 'assets/images/companies/infineon.png' },
     { id: 'comp-base-kpmg', name: 'KPMG', city: 'Braga', tier: 'Gold', sector: 'Consultoria, Corporate Finance e Auditoria', badge: 'KP', logo: 'assets/images/companies/kpmg.png' },
     { id: 'comp-base-grupo-casais', name: 'Grupo Casais', city: 'Guimarães', tier: 'Premium', sector: 'Construção Sustentável e Talento', badge: 'GC', logo: 'assets/images/companies/grupo-casais.png' },
-    { id: 'comp-base-addvolt', name: 'Addvolt', city: 'Guimarães', tier: 'Premium', sector: 'Scaleup CleanTech e Energia', badge: 'AV', logo: '' },
+    { id: 'comp-base-addvolt', name: 'Addvolt', city: 'Guimarães', tier: 'Premium', sector: 'Scaleup CleanTech e Energia', badge: 'AV', logo: 'assets/images/companies/addvolt.png' },
     { id: 'comp-base-aimen', name: 'AIMEN', city: 'Braga e Guimarães', tier: 'Silver', sector: 'Biotecnologia, Laser e Materiais I&D', badge: 'AI', logo: 'assets/images/companies/aimen.png' }
   ],
 
@@ -448,7 +448,7 @@ window.STARTPOINT_DATA = {
   milestones: [
     { id: 'm-profile', code: '01', title: 'Perfil Académico Configurado', desc: 'Registo completo com número de aluno, curso e áreas de interesse.' },
     { id: 'm-activity', code: '02', title: 'Inscrição no Programa Oficial', desc: 'Participação confirmada numa sessão, workshop ou mostra empresarial.' },
-    { id: 'm-venture', code: '03', title: 'Iniciativa Empreendedora', desc: 'Inscrição no Startup Point, Setup Your Idea ou submissão de projeto.' },
+    { id: 'm-venture', code: '03', title: 'Iniciativa Empreendedora', desc: 'Inscrição no START POINT, Setup Your Idea ou submissão de projeto.' },
     { id: 'm-internship', code: '04', title: 'Ligação ao Mercado de Trabalho', desc: 'Submissão de candidatura a estágio através da plataforma.' },
     { id: 'm-stand', code: '05', title: 'Acreditação Presencial em Stand', desc: 'Validação de presença por código QR junto de uma empresa parceira.' }
   ],
@@ -480,7 +480,7 @@ window.STARTPOINT_DATA = {
     },
     {
       q: 'A inscrição nas atividades e nas Mostras Empresariais é gratuita?',
-      a: 'Sim. A participação nas Mostras Empresariais (Braga e Guimarães), workshops e programas de pré-aceleração (Startup Point e Setup Your Idea) é gratuita.'
+      a: 'Sim. A participação nas Mostras Empresariais (Braga e Guimarães), workshops e programas de pré-aceleração (START POINT e Setup Your Idea) é gratuita.'
     },
     {
       q: 'Para que serve o Passaporte Académico START POINT?',

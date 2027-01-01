@@ -49,17 +49,19 @@ body[data-theme="liftoff"] {
 
 .navbar.is-scrolled {
   background-color: var(--color-nav-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom-color: var(--color-border);
   box-shadow: var(--shadow-sm);
 }
 
 body[data-theme="gip"] .navbar.is-scrolled {
-  background-color: var(--color-gip-glass);
+  background-color: var(--color-gip-nav-bg);
   border-bottom-color: var(--color-gip-border);
 }
 
 body[data-theme="liftoff"] .navbar.is-scrolled {
-  background-color: var(--color-liftoff-glass);
+  background-color: var(--color-liftoff-nav-bg);
   border-bottom-color: var(--color-liftoff-border);
 }
 
@@ -1116,17 +1118,10 @@ svg.page-silk-bg ellipse,
 
 .hero-word {
   display: inline-block;
-  animation: wordFadeIn 520ms var(--ease-out) both;
+  opacity: 1;
+  transform: none;
+  animation: none;
 }
-
-.hero-word:nth-child(2) { animation-delay: 45ms; }
-.hero-word:nth-child(3) { animation-delay: 90ms; }
-.hero-word:nth-child(4) { animation-delay: 135ms; }
-.hero-word:nth-child(5) { animation-delay: 180ms; }
-.hero-word:nth-child(6) { animation-delay: 225ms; }
-.hero-word:nth-child(7) { animation-delay: 270ms; }
-.hero-word:nth-child(8) { animation-delay: 315ms; }
-.hero-word:nth-child(9) { animation-delay: 360ms; }
 
 .hero-junitec-subtitle {
   font-size: var(--text-lg);
@@ -3522,8 +3517,16 @@ svg.page-silk-bg ellipse,
   box-shadow: var(--shadow-sm);
 }
 
+.company-card .card-top-meta {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .company-logo-box {
   height: 58px;
+  min-width: 0;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -3531,8 +3534,9 @@ svg.page-silk-bg ellipse,
 }
 
 .company-logo-img {
-  height: 54px;
-  max-width: 150px;
+  max-height: 48px;
+  max-width: 100%;
+  height: auto;
   width: auto;
   object-fit: contain;
 }

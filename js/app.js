@@ -407,11 +407,23 @@
     }
     await reloadCollections();
     renderAll();
-    if (ui.currentView && document.getElementById('view-' + ui.currentView)) {
-      const needsAuth = ui.currentView === 'auth' || ui.currentView === 'passport' || ui.currentView === 'media';
-      const startView = needsAuth && !state.user ? 'home' : ui.currentView;
-      applyActiveView(startView, false);
+    const hashView = parseViewFromHash();
+    const requestedView = hashView || ui.currentView;
+    if (requestedView && document.getElementById('view-' + requestedView)) {
+      const needsAuth = requestedView === 'auth' || requestedView === 'passport' || requestedView === 'media';
+      const startView = needsAuth && !state.user ? 'home' : requestedView;
+      applyActiveView(startView, false, { replaceHash: true });
     }
+    window.addEventListener('hashchange', () => {
+      const viewFromHash = parseViewFromHash();
+      if (!viewFromHash || viewFromHash === ui.currentView) return;
+      const needsAuth = viewFromHash === 'auth' || viewFromHash === 'passport' || viewFromHash === 'media';
+      if (needsAuth && !state.user) {
+        applyActiveView('home', false, { replaceHash: true });
+        return;
+      }
+      applyActiveView(viewFromHash, true, { skipHash: true });
+    });
     setupRevealObserver();
   }
 
@@ -856,12 +868,51 @@
     if (color) meta.setAttribute('content', color);
   }
 
-  function applyActiveView(viewId, shouldScroll) {
+  const VIEW_HASH_MAP = {
+    home: 'inicio',
+    activities: 'programa',
+    workshops: 'formacoes',
+    internships: 'estagios',
+    gip: 'gip',
+    liftoff: 'liftoff',
+    media: 'media',
+    companies: 'empresas',
+    passport: 'passaporte',
+    auth: 'conta',
+    admin: 'admin'
+  };
+  const HASH_VIEW_MAP = Object.fromEntries(
+    Object.entries(VIEW_HASH_MAP).map(([view, slug]) => [slug, view])
+  );
+
+  function parseViewFromHash() {
+    const raw = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+    if (!raw) return null;
+    if (HASH_VIEW_MAP[raw]) return HASH_VIEW_MAP[raw];
+    if (document.getElementById('view-' + raw)) return raw;
+    return null;
+  }
+
+  function syncUrlHash(viewId, replace) {
+    const slug = VIEW_HASH_MAP[viewId] || viewId;
+    const targetHash = '#/' + slug;
+    if (window.location.hash === targetHash) return;
+    if (replace && window.history && typeof window.history.replaceState === 'function') {
+      window.history.replaceState(null, '', targetHash);
+    } else {
+      window.location.hash = targetHash;
+    }
+  }
+
+  function applyActiveView(viewId, shouldScroll, options) {
     const target = document.getElementById('view-' + viewId) ? viewId : 'home';
     ui.currentView = target;
     document.body.dataset.theme = target === 'gip' ? 'gip' : (target === 'liftoff' ? 'liftoff' : 'brand');
     syncThemeColorMeta();
     saveUiState();
+    if (!(options && options.skipHash)) {
+      syncUrlHash(target, !!(options && options.replaceHash));
+    }
 
     document.querySelectorAll('.view-section').forEach(sec => {
       sec.classList.toggle('active', sec.id === 'view-' + target);
@@ -5416,7 +5467,7 @@
       '<p class="text-muted mb-4">' + escapeHtml(L('Apresenta a tua proposta para acompanhamento nos programas Liftoff, Startup Braga e Setup Guimarães.', 'Share your proposal to get support from Liftoff, Startup Braga and Setup Guimarães programs.')) + '</p>' +
       '<form onsubmit="app.submitStartupIdea(event)">' +
         '<div class="form-group"><label for="idea-title">' + escapeHtml(L('Nome do projeto *', 'Project name *')) + '</label><input type="text" id="idea-title" class="form-control" placeholder="' + escapeHtml(L('Ex.: MinhoGrid', 'e.g., MinhoGrid')) + '" required></div>' +
-        '<div class="form-group"><label for="idea-program">' + escapeHtml(L('Programa', 'Program')) + '</label><select id="idea-program" class="form-control"><option value="Startup Point x Startup Braga">Startup Point x Startup Braga</option><option value="Setup Your Idea x Setup Guimarães">Setup Your Idea x Setup Guimarães</option><option value="Liftoff Working Ideas">Liftoff Working Ideas</option></select></div>' +
+        '<div class="form-group"><label for="idea-program">' + escapeHtml(L('Programa', 'Program')) + '</label><select id="idea-program" class="form-control"><option value="Startup Point x Startup Braga">START POINT x Startup Braga</option><option value="Setup Your Idea x Setup Guimarães">Setup Your Idea x Setup Guimarães</option><option value="Liftoff Working Ideas">Liftoff Working Ideas</option></select></div>' +
         '<div class="form-group"><label for="idea-email">' + escapeHtml(L('Email de contacto *', 'Contact email *')) + '</label><input type="email" id="idea-email" class="form-control" value="' + escapeHtml(state.user ? state.user.email : '') + '" placeholder="a104582@alunos.uminho.pt" required></div>' +
         '<div class="form-group"><label for="idea-desc">' + escapeHtml(L('Resumo da proposta *', 'Proposal summary *')) + '</label><textarea id="idea-desc" class="form-control" rows="3" minlength="10" placeholder="' + escapeHtml(L('Problema, solução e perfil de equipa pretendido', 'Problem, solution and desired team profile')) + '" required></textarea></div>' +
         '<p class="form-error is-hidden" id="modal-form-error" role="alert"></p>' +

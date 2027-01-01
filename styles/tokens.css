@@ -72,6 +72,7 @@
   --color-gip-silk-soft: rgba(110, 216, 166, 0.34);
   --color-gip-silk-mist: rgba(208, 245, 227, 0.54);
   --color-gip-glass: rgba(252, 254, 253, 0.88);
+  --color-gip-nav-bg: rgba(252, 254, 253, 0.97);
 
   /* Liftoff Dedicated AAUMinho Blue & White Theme (#view-liftoff / .theme-liftoff) */
   --color-liftoff-deep: #004569;
@@ -88,12 +89,13 @@
   --color-liftoff-silk-soft: rgba(102, 194, 238, 0.34);
   --color-liftoff-silk-mist: rgba(204, 235, 250, 0.54);
   --color-liftoff-glass: rgba(251, 253, 255, 0.88);
+  --color-liftoff-nav-bg: rgba(251, 253, 255, 0.97);
 
   /* Light Surfaces & Glass Layers (tinted toward #362b70, zero pure #fff/#000) */
   --color-paper: #f7f6fb;
   --color-surface: #fdfcff;
   --color-surface-clear: rgba(253, 252, 255, 0);
-  --color-nav-bg: rgba(253, 252, 255, 0.92);
+  --color-nav-bg: rgba(253, 252, 255, 0.97);
   --color-glass: rgba(253, 252, 255, 0.78);
   --color-glass-strong: rgba(253, 252, 255, 0.9);
   --color-well: #eceaf6;

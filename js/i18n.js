@@ -313,7 +313,7 @@
       'nav.mobileAria': 'Mobile navigation',
       'nav.home': 'Home',
       'nav.activities': 'Program',
-      'nav.trainings': 'Trainings',
+      'nav.trainings': 'Training',
       'nav.internships': 'Internships',
       'nav.gip': 'GIP',
       'nav.liftoff': 'Liftoff',
@@ -396,12 +396,12 @@
       'activities.searchAria': 'Search activities',
 
       // Trainings
-      'trainings.title': 'Trainings',
+      'trainings.title': 'Training',
       'trainings.subtitle': 'Internal, external and inclusive sessions from START POINT Academy.',
       'trainings.filter.internal': 'Internal',
       'trainings.filter.external': 'External',
       'trainings.searchPlaceholder': 'Search training or speaker...',
-      'trainings.searchAria': 'Search trainings',
+      'trainings.searchAria': 'Search training',
       'academy.heading': 'START POINT Academy: tracks in preparation',
       'academy.note': 'Four practical tracks plus the Inclusive Academy ("Working in Portugal") for international students. Dates will be announced here.',
       'deposit.badge': 'Symbolic deposit refunded upon attendance',
@@ -855,7 +855,7 @@
         duration: 'Pending upload'
       },
       'med-video-demoday': {
-        title: 'Startup Point Demo Day: final pitch',
+        title: 'START POINT Demo Day: final pitch',
         caption: 'Ready to publish the Demo Day recording and finalist team presentations in Gualtar.',
         date: 'October 21, 2026',
         duration: 'Pending upload'
@@ -1027,7 +1027,7 @@
     milestone: {
       'm-profile': { title: 'Academic Profile Set Up', desc: 'Complete registration with student number, degree and areas of interest.' },
       'm-activity': { title: 'Official Program Registration', desc: 'Confirmed spot in a session, workshop or career fair.' },
-      'm-venture': { title: 'Entrepreneurial Initiative', desc: 'Enrolled in Startup Point, Setup Your Idea or submitted a project.' },
+      'm-venture': { title: 'Entrepreneurial Initiative', desc: 'Enrolled in START POINT, Setup Your Idea or submitted a project.' },
       'm-internship': { title: 'Job Market Connection', desc: 'Internship application submitted through the platform.' },
       'm-stand': { title: 'On-site Booth Check-in', desc: 'Attendance verified via QR code with a partner company.' }
     },
@@ -1056,7 +1056,7 @@
       },
       {
         q: 'Are activities and Career Fairs free to attend?',
-        a: 'Yes. Attendance at the Braga and Guimarães Career Fairs, workshops and pre-acceleration programs (Startup Point and Setup Your Idea) is free. Academy 2.0 external tracks use a symbolic deposit refunded upon QR check-in.'
+        a: 'Yes. Attendance at the Braga and Guimarães Career Fairs, workshops and pre-acceleration programs (START POINT and Setup Your Idea) is free. Academy 2.0 external tracks use a symbolic deposit refunded upon QR check-in.'
       },
       {
         q: 'What is the START POINT Academic Passport for?',
