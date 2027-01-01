@@ -2164,9 +2164,9 @@
         const tag = typeof prog === 'object' && prog.stage ? prog.stage : L('Programa Liftoff', 'Liftoff Program');
         const isLead = idx === 0;
         return (
-          '<article class="program-card' + (isLead ? ' bento-lead-green' : '') + '">' +
+          '<article class="service-item' + (isLead ? ' bento-lead-green' : '') + '">' +
             '<span class="feature-index">0' + (idx + 1) + '</span>' +
-            '<div><span class="meta-plain-label">' + escapeHtml(tag) + '</span><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(desc) + '</p></div>' +
+            '<div><span class="meta-plain-label">' + escapeHtml(tag) + '</span><h4>' + escapeHtml(title) + '</h4>' + (desc ? '<p>' + escapeHtml(desc) + '</p>' : '') + '</div>' +
           '</article>'
         );
       }).join('');
