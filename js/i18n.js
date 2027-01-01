@@ -38,6 +38,7 @@
       'nav.media': 'Media',
       'nav.passport': 'Passaporte',
       'nav.companies': 'Empresas',
+      'nav.news': 'Notícias',
       'nav.account': 'A Minha Conta',
       'nav.admin': 'Admin',
       'nav.adminStudio': 'Estúdio Admin',
@@ -94,6 +95,13 @@
       'home.featured.submit': 'Submeter projeto',
       'home.featured.viewAll': 'Ver programa completo',
       'home.partners.title': 'Entidades parceiras',
+      'home.pastEditions.title': 'Edições anteriores',
+      'home.pastEditions.subtitle': 'Alguns momentos de edições passadas da START POINT em Braga e Guimarães.',
+      'news.title': 'Notícias e Instagram',
+      'news.subtitle': 'Cobertura na comunicação social e publicações oficiais da START POINT, do GIP e do Liftoff.',
+      'news.filter.all': 'Todas',
+      'news.filter.press': 'Imprensa',
+      'news.searchPlaceholder': 'Pesquisar notícias...',
       'home.faq.title': 'Perguntas Frequentes',
 
       // Comum
@@ -320,6 +328,7 @@
       'nav.media': 'Media',
       'nav.passport': 'Passport',
       'nav.companies': 'Companies',
+      'nav.news': 'News',
       'nav.account': 'My Account',
       'nav.admin': 'Admin',
       'nav.adminStudio': 'Admin Studio',
@@ -376,6 +385,13 @@
       'home.featured.submit': 'Submit project',
       'home.featured.viewAll': 'View full program',
       'home.partners.title': 'Partner organizations',
+      'home.pastEditions.title': 'Previous editions',
+      'home.pastEditions.subtitle': 'Highlights from past START POINT editions in Braga and Guimarães.',
+      'news.title': 'News & Instagram',
+      'news.subtitle': 'Press coverage and official posts from START POINT, GIP and Liftoff.',
+      'news.filter.all': 'All',
+      'news.filter.press': 'Press',
+      'news.searchPlaceholder': 'Search news...',
       'home.faq.title': 'Frequently Asked Questions',
 
       // Common
