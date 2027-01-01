@@ -327,6 +327,64 @@ window.STARTPOINT_DATA = {
 
   mediaItems: [],
 
+  news: [
+    {
+      id: 'news-bragatv-mil',
+      type: 'press',
+      title: 'Feira de Emprego da UMinho com mais de mil oportunidades de recrutamento',
+      url: 'https://bragatv.pt/feira-de-emprego-da-uminho-com-mais-de-mil-oportunidades-de-recrutamento/',
+      image: 'https://bragatv.pt/wp-content/uploads/socialmark-images/1781892293175526.jpg',
+      excerpt: 'O evento decorre nos dias 15 e 16 de outubro em Braga.',
+      source: 'BragaTV',
+      publishedAt: '2025-10-15',
+      approved: true
+    },
+    {
+      id: 'news-diario-2022',
+      type: 'press',
+      title: 'START POINT Summit 2022 impulsiona carreiras na UMinho',
+      url: 'https://www.diariodominho.pt/noticias/braga/start-point-summit-2022-impulsiona-carreiras-na-uminho-249820',
+      image: 'https://www.diariodominho.pt/storage/seo/share_image1679314123.jpg',
+      excerpt: 'Feira de Emprego, Empreendedorismo e Formação prolonga-se até quarta-feira.',
+      source: 'Diário do Minho',
+      publishedAt: '2022-10-18',
+      approved: true
+    },
+    {
+      id: 'news-bragatv-800',
+      type: 'press',
+      title: 'START POINT Summit da UMinho com mais de 800 oportunidades de emprego',
+      url: 'https://bragatv.pt/start-point-summit-da-uminho-com-mais-de-800-oportunidades-de-emprego/',
+      image: 'https://bragatv.pt/wp-content/uploads/socialmark-images/1781816549140897.jpg',
+      excerpt: '16 e 17 de outubro.',
+      source: 'BragaTV',
+      publishedAt: '2024-10-16',
+      approved: true
+    },
+    {
+      id: 'news-uminho-17',
+      type: 'press',
+      title: 'Terminou no campus de Gualtar a 17.ª edição da START POINT',
+      url: 'https://www.facebook.com/uminhooficial/videos/start-point-voltou-a-ser-refer%C3%AAncia-na-uminho/802988026072613/',
+      image: '',
+      excerpt: 'Resumo oficial da 17.ª edição no campus de Gualtar, Universidade do Minho.',
+      source: 'Universidade do Minho',
+      publishedAt: '2025-10-17',
+      approved: true
+    },
+    {
+      id: 'news-maisguimaraes',
+      type: 'press',
+      title: 'Universidade do Minho promove maior feira de emprego e networking em Guimarães',
+      url: 'https://maisguimaraes.pt/universidade-do-minho-promove-maior-feira-de-emprego-e-networking-em-guimaraes/',
+      image: 'https://maisguimaraes.pt/wp-content/uploads/2025/02/multiusos.png',
+      excerpt: 'O maior evento de emprego, empreendedorismo e formação da Universidade do Minho chega ao Multiusos de Guimarães no próximo dia 4 de novembro.',
+      source: 'Mais Guimarães',
+      publishedAt: '2025-11-04',
+      approved: true
+    }
+  ],
+
   testimonials: [
     {
       id: 'test-luis-1',

@@ -1120,6 +1120,107 @@ svg.page-silk-bg ellipse,
   }
 }
 
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.news-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+
+.news-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.news-card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background-color: var(--color-well);
+  overflow: hidden;
+}
+
+.news-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.news-card-body {
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+}
+
+.news-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.news-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-weight: 700;
+  font-size: var(--text-xs);
+}
+
+.news-badge.is-instagram {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-ink);
+}
+
+.news-card h3 {
+  font-size: var(--text-base);
+  line-height: 1.35;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.news-card p {
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+  line-height: 1.5;
+  margin: 0;
+  flex: 1;
+}
+
+.news-card .btn {
+  margin-top: var(--space-3);
+  align-self: flex-start;
+}
+
+@media (max-width: 960px) {
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .news-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ==================== V8 HERO LIGHT CANVAS OVER SILK WAVES ==================== */
 .hero-junitec {
   position: relative;

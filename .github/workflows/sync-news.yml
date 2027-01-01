@@ -1,0 +1,21 @@
+name: Sync START POINT News
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger /api/sync-news
+        env:
+          NEWS_SYNC_URL: ${{ vars.NEWS_SYNC_URL || 'https://startpoint-virid.vercel.app/api/sync-news' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -n "$CRON_SECRET" ]; then
+            curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$NEWS_SYNC_URL" > /dev/null
+          else
+            curl -fsS "$NEWS_SYNC_URL" > /dev/null
+          fi

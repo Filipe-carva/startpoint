@@ -34,7 +34,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/tokens.css?v=20270101b">
   <link rel="stylesheet" href="styles/base.css">
-  <link rel="stylesheet" href="styles/main.css?v=20270101f">
+  <link rel="stylesheet" href="styles/main.css?v=20270101g">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -68,6 +68,7 @@
         <button type="button" class="nav-tab" data-view="media" data-i18n="nav.media" onclick="app.navigate('media')">Media</button>
         <button type="button" class="nav-tab is-hidden" data-view="passport" data-i18n="nav.passport" id="nav-passport-tab" hidden onclick="app.navigate('passport')">Passaporte</button>
         <button type="button" class="nav-tab" data-view="companies" data-i18n="nav.companies" onclick="app.navigate('companies')">Empresas</button>
+        <button type="button" class="nav-tab" data-view="news" data-i18n="nav.news" onclick="app.navigate('news')">Notícias</button>
         <button type="button" class="nav-tab is-hidden" data-view="admin" data-i18n="nav.admin" id="nav-admin-tab" hidden onclick="app.navigate('admin')">Admin</button>
       </nav>
 
@@ -122,6 +123,7 @@
       <button type="button" class="nav-tab" data-view="media" data-i18n="nav.media" onclick="app.navigate('media')">Media</button>
       <button type="button" class="nav-tab is-hidden" data-view="passport" data-i18n="nav.passport" id="mobile-passport-tab" hidden onclick="app.navigate('passport')">Passaporte</button>
       <button type="button" class="nav-tab" data-view="companies" data-i18n="nav.companies" onclick="app.navigate('companies')">Empresas</button>
+        <button type="button" class="nav-tab" data-view="news" data-i18n="nav.news" onclick="app.navigate('news')">Notícias</button>
       <button type="button" class="nav-tab is-hidden" data-view="auth" data-i18n="nav.account" onclick="app.navigate('auth')" id="mobile-auth-tab" hidden>A Minha Conta</button>
       <button type="button" class="nav-tab is-hidden" data-view="admin" data-i18n="nav.adminStudio" id="mobile-admin-tab" hidden onclick="app.navigate('admin')">Estúdio Admin</button>
       <button type="button" class="btn btn-primary btn-sm mt-3" id="mobile-signin-btn" data-i18n="nav.signin" onclick="app.openAuthModal('login')">Entrar</button>
@@ -719,6 +721,38 @@
     </section>
 
     <!-- ==================== VIEW 8: EMPRESAS ==================== -->
+    <!-- ==================== VIEW: NOTÍCIAS & INSTAGRAM ==================== -->
+    <section id="view-news" class="view-section">
+      <div class="page-silk-bg" aria-hidden="true">
+        <span class="silk-wave silk-wave-1"></span>
+        <span class="silk-wave silk-wave-2"></span>
+        <span class="silk-wave silk-wave-3"></span>
+        <span class="silk-wave silk-wave-bottom"></span>
+      </div>
+      <div class="page-banner banner-brand">
+        <div class="container section-lead-row">
+          <div>
+            <h2 data-i18n="news.title">Notícias e Instagram</h2>
+            <p data-i18n="news.subtitle">Cobertura na comunicação social e publicações oficiais da START POINT, do GIP e do Liftoff.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="https://www.instagram.com/startpoint.pt/" target="_blank" rel="noopener noreferrer">@startpoint.pt</a>
+        </div>
+      </div>
+      <div class="section">
+        <div class="container">
+          <div class="filter-bar mb-6" id="news-filter-bar">
+            <div class="filter-chips" id="news-type-filters">
+              <button type="button" class="filter-chip active" data-nfilter="all" onclick="app.setNewsFilter('all')" data-i18n="news.filter.all">Todas</button>
+              <button type="button" class="filter-chip" data-nfilter="press" onclick="app.setNewsFilter('press')" data-i18n="news.filter.press">Imprensa</button>
+              <button type="button" class="filter-chip" data-nfilter="instagram" onclick="app.setNewsFilter('instagram')">Instagram</button>
+            </div>
+            <input type="search" id="news-search" class="form-input" placeholder="Pesquisar notícias..." data-i18n-placeholder="news.searchPlaceholder" oninput="app.renderNews()" aria-label="Pesquisar notícias">
+          </div>
+          <div class="news-grid" id="news-grid"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="view-companies" class="view-section">
       <div class="page-silk-bg" aria-hidden="true">
         <span class="silk-wave silk-wave-1"></span>
@@ -1106,6 +1140,6 @@
   <script src="js/qr-utils.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/firebase-service.js"></script>
-  <script src="js/app.js?v=20270101f"></script>
+  <script src="js/app.js?v=20270101g"></script>
 </body>
 </html>

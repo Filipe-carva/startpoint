@@ -914,6 +914,7 @@
     liftoff: 'liftoff',
     media: 'media',
     companies: 'empresas',
+    news: 'noticias',
     passport: 'passaporte',
     auth: 'conta',
     admin: 'admin'
@@ -970,6 +971,9 @@
       renderAdminView();
     } else {
       stopQrScanner();
+    }
+    if (target === 'news') {
+      renderNews();
     }
     requestAnimationFrame(() => setupRevealObserver());
 
@@ -2262,6 +2266,83 @@
     renderFacilityCarousel('liftoff');
 
     renderOfficeActivities('liftoff-activities-grid', state.liftoffActivities, lo.programs, 'liftoffProgram');
+  }
+
+  // ==================== NOTÍCIAS & INSTAGRAM ====================
+  let newsItemsCache = Array.isArray(D.news) ? D.news.slice() : [];
+  let newsSyncedOnce = false;
+  let currentNewsFilter = 'all';
+
+  function setNewsFilter(f) {
+    currentNewsFilter = f || 'all';
+    document.querySelectorAll('#news-type-filters .filter-chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.nfilter === currentNewsFilter);
+    });
+    renderNews();
+  }
+
+  async function syncNewsOnce() {
+    if (newsSyncedOnce) return;
+    newsSyncedOnce = true;
+    try {
+      const res = await fetch('/api/sync-news');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.items) && data.items.length) {
+        newsItemsCache = data.items;
+        renderNews();
+      }
+    } catch (_e) {
+      // mantém cache inicial D.news
+    }
+  }
+
+  function renderNews() {
+    const grid = document.getElementById('news-grid');
+    if (!grid) return;
+    syncNewsOnce();
+    const query = (document.getElementById('news-search')?.value || '').trim().toLowerCase();
+    const list = newsItemsCache.filter(item => {
+      if (item.approved === false) return false;
+      if (currentNewsFilter !== 'all' && item.type !== currentNewsFilter) return false;
+      if (query) {
+        const hay = [item.title, item.excerpt, item.source, item.publishedAt].join(' ').toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+    if (!list.length) {
+      grid.innerHTML = buildEmptyState(
+        L('Sem notícias para este filtro', 'No news for this filter'),
+        L('Experimenta pesquisar por outro termo ou limpar os filtros.', 'Try another search term or clear the filters.')
+      );
+      return;
+    }
+    grid.innerHTML = list.map(item => {
+      const isIg = item.type === 'instagram';
+      const safeUrl = sanitizeUrl(item.url || '', false) || '#';
+      const safeImg = sanitizeUrl(item.image || '', false);
+      const mediaHtml = safeImg
+        ? '<img src="' + escapeHtml(safeImg) + '" alt="' + escapeHtml(item.title || '') + '" loading="lazy" onerror="this.remove()">'
+        : '';
+      const badgeLabel = isIg ? 'Instagram' : L('Imprensa', 'Press');
+      const ctaLabel = isIg ? L('Ver no Instagram', 'View on Instagram') : L('Ler notícia', 'Read article');
+      return (
+        '<article class="news-card reveal-item">' +
+          (mediaHtml ? '<div class="news-card-media">' + mediaHtml + '</div>' : '') +
+          '<div class="news-card-body">' +
+            '<div class="news-card-meta">' +
+              '<span class="news-badge' + (isIg ? ' is-instagram' : '') + '">' + escapeHtml(badgeLabel) + '</span>' +
+              '<span>' + escapeHtml([item.source, item.publishedAt].filter(Boolean).join(' · ')) + '</span>' +
+            '</div>' +
+            '<h3>' + escapeHtml(item.title || '') + '</h3>' +
+            (item.excerpt ? '<p>' + escapeHtml(item.excerpt) + '</p>' : '') +
+            '<a class="btn btn-outline btn-sm btn-pill" href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ctaLabel) + ' →</a>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+    requestAnimationFrame(() => setupRevealObserver());
   }
 
   // ==================== MEDIA HUB ====================
@@ -5789,6 +5870,8 @@
     renderInternships,
     applyInternship,
     setMediaFilter,
+    setNewsFilter,
+    renderNews,
     renderMedia,
     submitTestimonialForm,
     nextQuote,
