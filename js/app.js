@@ -971,9 +971,7 @@
     } else {
       stopQrScanner();
     }
-    if (target === 'home') {
-      setupRevealObserver();
-    }
+    requestAnimationFrame(() => setupRevealObserver());
 
     if (shouldScroll) {
       window.scrollTo({ top: 0, behavior: 'auto' });
