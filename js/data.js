@@ -394,6 +394,32 @@ window.STARTPOINT_DATA = {
       year: '2026'
     },
     {
+      id: 'test-gip-revista',
+      quote: 'O GIP – Gabinete de Inserção Profissional é um grande aliado nesta tarefa. Contactando com uma vasta rede de recrutadores, o gabinete tem acesso privilegiado a oportunidades de emprego, estágio e formação que depois divulga através do seu site e redes sociais ou direciona para os seus utentes.',
+      author: 'AAUMinho · GIP',
+      role: 'Declaração institucional',
+      source: 'aaum.pt (Revista AAUM)',
+      category: 'GIP',
+      avatar: 'assets/images/logo-gip.png',
+      avatarKind: 'institution',
+      approved: true,
+      verified: true,
+      year: '2026'
+    },
+    {
+      id: 'test-liftoff-aaum',
+      quote: 'O Liftoff afirma-se como um grande motor de incentivo ao empreendedorismo e a primeira linha de apoio aos jovens empresários da Academia.',
+      author: 'AAUMinho · Liftoff',
+      role: 'Declaração institucional',
+      source: 'aaum.pt',
+      category: 'Liftoff',
+      avatar: 'assets/images/logo-aauminho.png',
+      avatarKind: 'institution',
+      approved: true,
+      verified: true,
+      year: '2026'
+    },
+    {
       id: 'test-reitoria',
       quote: 'Na passagem crítica da formação para a vida ativa, a iniciativa reforça o papel da academia na criação de pontes diretas com o tecido empresarial.',
       author: 'Reitoria da Universidade do Minho',
