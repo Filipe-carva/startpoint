@@ -3313,13 +3313,6 @@
   function renderAdminView() {
     const denied = document.getElementById('admin-access-denied');
     const root = document.getElementById('admin-studio-root');
-    const pill = document.getElementById('admin-mode-pill');
-
-    if (pill) {
-      pill.textContent = state.mode === 'firebase' ? L('Firebase ligado', 'Firebase connected') : L('Modo local de pré-visualização', 'Local preview mode');
-      pill.classList.toggle('is-firebase', state.mode === 'firebase');
-      pill.classList.toggle('is-local', state.mode !== 'firebase');
-    }
 
     if (!isAdmin()) {
       stopQrScanner();
