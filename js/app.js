@@ -2336,7 +2336,6 @@
               '<span>' + escapeHtml([item.source, item.publishedAt].filter(Boolean).join(' · ')) + '</span>' +
             '</div>' +
             '<h3>' + escapeHtml(item.title || '') + '</h3>' +
-            (item.excerpt ? '<p>' + escapeHtml(item.excerpt) + '</p>' : '') +
             '<a class="btn btn-outline btn-sm btn-pill" href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ctaLabel) + ' →</a>' +
           '</div>' +
         '</article>'

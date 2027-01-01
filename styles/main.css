@@ -1212,12 +1212,19 @@ svg.page-silk-bg ellipse,
   align-self: flex-start;
 }
 
-@media (max-width: 1440px) {
+@media (max-width: 1480px) {
+  .navbar-inner {
+    width: min(1480px, 97vw);
+    gap: var(--space-2);
+  }
   .nav-tabs {
     gap: 0;
   }
   .nav-tab {
     padding: var(--space-2) 6px;
+  }
+  .navbar .social-icon-btn {
+    display: none;
   }
 }
 
