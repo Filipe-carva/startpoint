@@ -2117,6 +2117,22 @@
         '</div>';
     }
 
+    const servicesBox = document.getElementById('gip-services-grid');
+    if (servicesBox) {
+      servicesBox.innerHTML = (gip.services || []).map((rawSvc, idx) => {
+        const svc = typeof rawSvc === 'string' ? rawSvc : LX('gipService', rawSvc);
+        const title = typeof svc === 'string' ? svc : svc.title;
+        const desc = typeof svc === 'string' ? '' : (svc.description || svc.desc || '');
+        const isLead = idx === 0;
+        return (
+          '<article class="service-item' + (isLead ? ' bento-lead-green' : '') + '">' +
+            '<span class="feature-index">0' + (idx + 1) + '</span>' +
+            '<div><h4>' + escapeHtml(title) + '</h4>' + (desc ? '<p>' + escapeHtml(desc) + '</p>' : '') + '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
     renderTeamGrid('gip-team-grid', gip.team || []);
     renderFacilityCarousel('gip');
 
@@ -2137,6 +2153,23 @@
           '<span>' + SVG.phone + ' <a href="tel:+351253273359">' + escapeHtml(lo.phone || '+351 253 273 359') + '</a></span>' +
           '<span>' + SVG.pin + ' ' + escapeHtml(lo.locations || L('Sede AAUMinho e Campus de Azurém', 'AAUMinho HQ & Azurém Campus')) + '</span>' +
         '</div>';
+    }
+
+    const progBox = document.getElementById('liftoff-programs-grid');
+    if (progBox) {
+      progBox.innerHTML = (lo.programs || []).map((rawProg, idx) => {
+        const prog = typeof rawProg === 'string' ? rawProg : LX('liftoffProgram', rawProg);
+        const title = typeof prog === 'string' ? prog : (prog.title || prog.name);
+        const desc = typeof prog === 'string' ? L('Iniciativa do gabinete Liftoff da AAUMinho.', 'Initiative by AAUMinho’s Liftoff office.') : (prog.description || prog.desc || '');
+        const tag = typeof prog === 'object' && prog.stage ? prog.stage : L('Programa Liftoff', 'Liftoff Program');
+        const isLead = idx === 0;
+        return (
+          '<article class="program-card' + (isLead ? ' bento-lead-green' : '') + '">' +
+            '<span class="feature-index">0' + (idx + 1) + '</span>' +
+            '<div><span class="meta-plain-label">' + escapeHtml(tag) + '</span><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(desc) + '</p></div>' +
+          '</article>'
+        );
+      }).join('');
     }
 
     renderTeamGrid('liftoff-team-grid', lo.team || []);
@@ -2260,14 +2293,6 @@
     if (!grid) return;
     const filterBar = document.getElementById('media-filter-bar');
     toggleHidden(document.getElementById('about-play-btn'), !findAboutVideo());
-    if (!state.media.length) {
-      toggleHidden(filterBar, true);
-      grid.innerHTML = buildEmptyState(
-        L('Conteúdos em preparação', 'Content in preparation'),
-        L('Os vídeos, podcasts e magazines da START POINT serão publicados aqui.', 'START POINT videos, podcasts and magazines will be published here.')
-      );
-      return;
-    }
     if (!state.user) {
       toggleHidden(filterBar, true);
       grid.innerHTML =
@@ -2281,6 +2306,14 @@
           '</ul>' +
           '<button type="button" class="btn btn-primary btn-pill" onclick="app.openAuthModal(\'login\')">' + escapeHtml(L('Entrar para aceder ao Media Hub', 'Sign in to access Media Hub')) + '</button>' +
         '</div>';
+      return;
+    }
+    if (!state.media.length) {
+      toggleHidden(filterBar, true);
+      grid.innerHTML = buildEmptyState(
+        L('Conteúdos em preparação', 'Content in preparation'),
+        L('Os vídeos, podcasts e magazines da START POINT serão publicados aqui.', 'START POINT videos, podcasts and magazines will be published here.')
+      );
       return;
     }
     toggleHidden(filterBar, false);
