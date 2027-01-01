@@ -358,6 +358,43 @@
 
   // ==================== REVEAL ANIMATIONS ====================
   function setupRevealObserver() {
+    const autoSelectors = [
+      '.view-section .section-header',
+      '.view-section .section-title',
+      '.view-section .section-subtitle',
+      '.view-section .page-banner h2',
+      '.view-section .page-banner p',
+      '.view-section .panel-card',
+      '.view-section .office-hero',
+      '.view-section .service-item',
+      '.view-section .program-card',
+      '.view-section .company-card',
+      '.view-section .activity-card',
+      '.view-section .partner-logo-btn',
+      '.view-section .partner-card',
+      '.view-section .sponsor-card',
+      '.view-section .faq-item',
+      '.view-section .bento-card',
+      '.view-section .metric-card',
+      '.view-section .team-card',
+      '.view-section .testimonial-card',
+      '.view-section .hero-junitec-subtitle',
+      '.view-section .hero-junitec-actions',
+      '.view-section .hero-junitec-media'
+    ].join(', ');
+    document.querySelectorAll(autoSelectors).forEach(el => {
+      if (!el.classList.contains('reveal-item')) {
+        el.classList.add('reveal-item');
+      }
+      if (!el.style.getPropertyValue('--reveal-delay') && el.parentElement) {
+        const siblings = Array.from(el.parentElement.children).filter(c => c.classList && c.classList.contains('reveal-item'));
+        const idx = siblings.indexOf(el);
+        if (idx > 0) {
+          el.style.setProperty('--reveal-delay', Math.min(idx * 55, 440) + 'ms');
+        }
+      }
+    });
+
     const items = document.querySelectorAll('.reveal-item');
     if (!items.length) return;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -373,7 +410,7 @@
           obs.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.05, rootMargin: '0px 0px -16px 0px' });
 
     items.forEach(el => {
       if (!el.classList.contains('is-visible')) {
