@@ -54,12 +54,12 @@
       'hero.subtitle': 'Feira e plataforma de emprego, empreendedorismo e formação da AAUMinho.',
       'hero.cta.primary': 'Junta-te a nós',
       'hero.cta.secondary': 'Explorar estágios',
-      'hero.dates': 'Braga 20 e 21 out | Guimarães 18 nov',
       'home.about.heroAlt': 'Pavilhão Desportivo de Gualtar durante a feira START POINT Summit com estudantes e stands empresariais',
       'home.about.playAria': 'Abrir Media Hub da START POINT',
       'home.about.sub': 'Emprego, empreendedorismo e formação',
       'home.about.desc': 'Ligamos estudantes e diplomados da Universidade do Minho a empresas de referência, programas de pré-aceleração e apoio profissional através do GIP e do Liftoff.',
       'home.about.metricsAria': 'Indicadores da 18.ª edição',
+      'home.about.metricsTitle': 'Números da 18.ª edição',
       'home.metric.speakers': 'Oradores',
       'home.metric.participants': 'Participantes',
       'home.metric.entities': 'Entidades',
@@ -69,11 +69,9 @@
       'home.motto.2': 'Empreendedorismo.',
       'home.motto.3': 'Formação.',
       'home.motto.4': 'Inovação.',
-      'home.bento.summitDesc': 'Duas cidades, três dias de contacto direto entre estudantes e equipas de recrutamento na Universidade do Minho.',
-      'home.bento.bragaDates': '20 e 21 de outubro, Pavilhão Desportivo de Gualtar',
-      'home.bento.guiDates': '18 de novembro, Multiusos de Guimarães',
-      'home.bento.btnBraga': 'Acreditar Braga',
-      'home.bento.btnGui': 'Acreditar Guimarães',
+      'home.bento.summitDesc': 'Contacto direto entre estudantes e equipas de recrutamento, em Braga e em Guimarães.',
+      'home.bento.btnProgram': 'Ver programa',
+      'home.bento.btnCompany': 'Participar como empresa',
       'home.bento.gipTitle': 'GIP: Inserção Profissional',
       'home.bento.gipDesc': 'Apoio a currículo, LinkedIn, entrevistas, legislação laboral e ofertas de emprego.',
       'home.bento.gipAction': 'Explorar GIP',
@@ -111,19 +109,19 @@
 
       // Atividades
       'activities.title': 'Programa e Atividades',
-      'activities.subtitle': 'Consulta a programação completa da START POINT Summit em Braga, Guimarães e Online.',
+      'activities.subtitle': 'Atividades da START POINT em Braga, Guimarães e Online.',
       'activities.searchPlaceholder': 'Pesquisar atividade ou local...',
       'activities.searchAria': 'Pesquisar atividades',
 
       // Formações
       'trainings.title': 'Formações',
-      'trainings.subtitle': 'START POINT Academy 2.0 (PAO 2027): formações internas, externas e sessões inclusivas com caução simbólica devolvida após presença validada via QR.',
+      'trainings.subtitle': 'Formações internas, externas e sessões inclusivas da START POINT Academy.',
       'trainings.filter.internal': 'Internas',
       'trainings.filter.external': 'Externas',
       'trainings.searchPlaceholder': 'Pesquisar formação ou orador...',
       'trainings.searchAria': 'Pesquisar formações',
-      'academy.heading': 'START POINT Academy 2.0 (PAO 2027)',
-      'academy.note': 'Quatro trilhos práticos e o módulo Academy Inclusiva ("Working in Portugal") para estudantes internacionais.',
+      'academy.heading': 'START POINT Academy: trilhos em preparação',
+      'academy.note': 'Quatro trilhos práticos e o módulo Academy Inclusiva ("Working in Portugal") para estudantes internacionais. As datas serão anunciadas aqui.',
       'deposit.badge': 'Caução simbólica devolvida mediante presença',
       'deposit.free': 'Acesso gratuito',
 
@@ -140,20 +138,16 @@
       'gip.title': 'GIP: Gabinete de Inserção Profissional',
       'gip.subtitle': 'Apoio especializado da AAUMinho à empregabilidade, preparação para o mercado de trabalho e ligação a entidades empregadoras.',
       'gip.contact': 'Contactar GIP',
-      'gip.services.title': 'Serviços de apoio à carreira',
-      'gip.services.subtitle': 'Acompanhamento prático disponível nos campi de Gualtar e Azurém.',
+      'gip.services.title': 'Serviços e atividades',
+      'gip.services.subtitle': 'Acompanhamento prático em Gualtar, em Azurém e online. Escolhe uma sessão e inscreve-te.',
       'gip.team.title': 'Equipa GIP e Direção AAUMinho',
-      'gip.activities.title': 'Atividades GIP',
-      'gip.activities.subtitle': 'Sessões ativas do gabinete e publicações geridas pelo Estúdio Admin.',
 
       // Liftoff
       'liftoff.title': 'Liftoff: Gabinete de Empreendedorismo',
       'liftoff.subtitle': 'Apoio a ideias académicas desde a validação inicial até ao contacto com incubadoras, mentores e investidores.',
-      'liftoff.programs.title': 'Programas e iniciativas',
+      'liftoff.programs.title': 'Programas e atividades',
       'liftoff.programs.subtitle': 'Percursos estruturados para transformar conhecimento académico em projetos com impacto.',
       'liftoff.team.title': 'Equipa Liftoff e Direção AAUMinho',
-      'liftoff.activities.title': 'Atividades Liftoff',
-      'liftoff.activities.subtitle': 'Eventos, oficinas e publicações geridas pelo Estúdio Admin.',
 
       // Media
       'media.title': 'Media Hub',
@@ -167,7 +161,7 @@
 
       // Passaporte
       'passport.title': 'Passaporte Académico START POINT',
-      'passport.subtitle': 'Acompanha o teu percurso na 18.ª edição através das etapas concluídas e das presenças validadas em stands.',
+      'passport.subtitle': 'Acompanha o teu percurso através das etapas concluídas e das presenças validadas em stands.',
       'passport.enableNotif': 'Ativar notificações no PC',
       'passport.guestTag': 'Sessão de visitante',
       'passport.statusTitle': 'Etapas concluídas',
@@ -190,11 +184,10 @@
       'passport.privileges.title': 'Benefícios institucionais AAUMinho',
       'passport.privileges.default': 'Desbloqueados conforme etapas concluídas',
       'passport.facts.title': 'Resumo da 18.ª edição',
-      'passport.schools.title': 'Adesão por unidade orgânica (UMinho)',
 
       // Empresas
-      'companies.title': 'Entidades e Parceiros Presentes',
-      'companies.subtitle': 'Diretório estruturado das empresas e incubadoras presentes na START POINT Summit.',
+      'companies.title': 'Entidades e Parceiros',
+      'companies.subtitle': 'Diretório das empresas e incubadoras ligadas à START POINT.',
       'companies.registerBtn': 'Inscrever empresa',
       'companies.filter.all': 'Todas as localizações',
       'companies.filter.braga': 'Braga, Gualtar',
@@ -241,7 +234,7 @@
       'footer.link.admin': 'Estúdio Admin',
       'footer.link.submitProject': 'Submeter projeto',
       'footer.link.employerForm': 'Inscrição de empresas',
-      'footer.bottom.org': 'START POINT, Associação Académica da Universidade do Minho (2026)',
+      'footer.bottom.org': 'START POINT, Associação Académica da Universidade do Minho (2027)',
       'footer.bottom.terms': 'Termos',
       'footer.bottom.privacy': 'Privacidade',
       'footer.bottom.cities': 'Braga e Guimarães',
@@ -343,12 +336,12 @@
       'hero.subtitle': 'AAUMinho fair and platform for employment, entrepreneurship and training.',
       'hero.cta.primary': 'Join us',
       'hero.cta.secondary': 'Explore internships',
-      'hero.dates': 'Braga Oct 20 and 21 | Guimarães Nov 18',
       'home.about.heroAlt': 'Gualtar Sports Hall during the START POINT Summit career fair with students and company booths',
       'home.about.playAria': 'Open START POINT Media Hub',
       'home.about.sub': 'Employment, entrepreneurship and training',
       'home.about.desc': 'We connect University of Minho students and graduates with leading companies, pre-acceleration programs and career support through GIP and Liftoff.',
       'home.about.metricsAria': '18th edition highlights',
+      'home.about.metricsTitle': '18th edition in numbers',
       'home.metric.speakers': 'Speakers',
       'home.metric.participants': 'Participants',
       'home.metric.entities': 'Organizations',
@@ -358,11 +351,9 @@
       'home.motto.2': 'Entrepreneurship.',
       'home.motto.3': 'Training.',
       'home.motto.4': 'Innovation.',
-      'home.bento.summitDesc': 'Two cities, three days of direct contact between students and recruiting teams at the University of Minho.',
-      'home.bento.bragaDates': 'October 20–21, Gualtar Sports Hall',
-      'home.bento.guiDates': 'November 18, Multiusos de Guimarães',
-      'home.bento.btnBraga': 'Register Braga',
-      'home.bento.btnGui': 'Register Guimarães',
+      'home.bento.summitDesc': 'Direct contact between students and recruiting teams, in Braga and Guimarães.',
+      'home.bento.btnProgram': 'View program',
+      'home.bento.btnCompany': 'Take part as a company',
       'home.bento.gipTitle': 'GIP: Career & Employability',
       'home.bento.gipDesc': 'CV, LinkedIn, interview coaching, labor law guidance and job opportunities.',
       'home.bento.gipAction': 'Explore GIP',
@@ -400,19 +391,19 @@
 
       // Activities
       'activities.title': 'Program & Activities',
-      'activities.subtitle': 'Explore the full START POINT Summit schedule in Braga, Guimarães and Online.',
+      'activities.subtitle': 'START POINT activities in Braga, Guimarães and Online.',
       'activities.searchPlaceholder': 'Search activity or venue...',
       'activities.searchAria': 'Search activities',
 
       // Trainings
       'trainings.title': 'Trainings',
-      'trainings.subtitle': 'START POINT Academy 2.0 (PAO 2027): internal, external and inclusive sessions with a symbolic refundable deposit returned upon QR check-in.',
+      'trainings.subtitle': 'Internal, external and inclusive sessions from START POINT Academy.',
       'trainings.filter.internal': 'Internal',
       'trainings.filter.external': 'External',
       'trainings.searchPlaceholder': 'Search training or speaker...',
       'trainings.searchAria': 'Search trainings',
-      'academy.heading': 'START POINT Academy 2.0 (PAO 2027)',
-      'academy.note': 'Four practical tracks plus the Inclusive Academy ("Working in Portugal") for international students.',
+      'academy.heading': 'START POINT Academy: tracks in preparation',
+      'academy.note': 'Four practical tracks plus the Inclusive Academy ("Working in Portugal") for international students. Dates will be announced here.',
       'deposit.badge': 'Symbolic deposit refunded upon attendance',
       'deposit.free': 'Free access',
 
@@ -429,20 +420,16 @@
       'gip.title': 'GIP: Career & Employability Office',
       'gip.subtitle': 'Specialized AAUMinho support for employability, job market readiness and employer connections.',
       'gip.contact': 'Contact GIP',
-      'gip.services.title': 'Career support services',
-      'gip.services.subtitle': 'Hands-on guidance available at the Gualtar and Azurém campuses.',
+      'gip.services.title': 'Services & activities',
+      'gip.services.subtitle': 'Hands-on guidance at Gualtar, Azurém and online. Choose a session and register.',
       'gip.team.title': 'GIP Team & AAUMinho Board',
-      'gip.activities.title': 'GIP Activities',
-      'gip.activities.subtitle': 'Active office sessions and publications managed via the Admin Studio.',
 
       // Liftoff
       'liftoff.title': 'Liftoff: Entrepreneurship Office',
       'liftoff.subtitle': 'Supporting academic ideas from early validation to incubators, mentors and investors.',
-      'liftoff.programs.title': 'Programs & initiatives',
+      'liftoff.programs.title': 'Programs & activities',
       'liftoff.programs.subtitle': 'Structured pathways to transform academic knowledge into impactful projects.',
       'liftoff.team.title': 'Liftoff Team & AAUMinho Board',
-      'liftoff.activities.title': 'Liftoff Activities',
-      'liftoff.activities.subtitle': 'Events, workshops and publications managed via the Admin Studio.',
 
       // Media
       'media.title': 'Media Hub',
@@ -456,7 +443,7 @@
 
       // Passport
       'passport.title': 'START POINT Academic Passport',
-      'passport.subtitle': 'Track your journey across the 18th edition through completed milestones and verified booth check-ins.',
+      'passport.subtitle': 'Track your journey through completed milestones and verified booth check-ins.',
       'passport.enableNotif': 'Enable desktop notifications',
       'passport.guestTag': 'Guest session',
       'passport.statusTitle': 'Milestones completed',
@@ -479,11 +466,10 @@
       'passport.privileges.title': 'AAUMinho institutional benefits',
       'passport.privileges.default': 'Unlocked as milestones are completed',
       'passport.facts.title': '18th edition summary',
-      'passport.schools.title': 'Participation by school (UMinho)',
 
       // Companies
       'companies.title': 'Participating Companies & Partners',
-      'companies.subtitle': 'Directory of companies and incubators attending the START POINT Summit.',
+      'companies.subtitle': 'Directory of companies and incubators connected to START POINT.',
       'companies.registerBtn': 'Register company',
       'companies.filter.all': 'All locations',
       'companies.filter.braga': 'Braga, Gualtar',
@@ -530,7 +516,7 @@
       'footer.link.admin': 'Admin Studio',
       'footer.link.submitProject': 'Submit project',
       'footer.link.employerForm': 'Company registration',
-      'footer.bottom.org': 'START POINT, University of Minho Students’ Union (2026)',
+      'footer.bottom.org': 'START POINT, University of Minho Students’ Union (2027)',
       'footer.bottom.terms': 'Terms',
       'footer.bottom.privacy': 'Privacy',
       'footer.bottom.cities': 'Braga and Guimarães',
@@ -626,7 +612,7 @@
     activity: {
       'act-startup-point': {
         category: 'Entrepreneurship',
-        date: 'September 24 to October 21',
+        date: 'September 24 to October 21, 2026',
         time: 'After hours, 18:00',
         location: 'Startup Braga and Gualtar Campus',
         highlight: 'Pre-acceleration program, +€1,000 in prizes',
@@ -635,7 +621,7 @@
       },
       'act-setup-idea': {
         category: 'Entrepreneurship',
-        date: 'October 28 to November 17',
+        date: 'October 28 to November 17, 2026',
         time: 'Wednesdays & Fridays, 17:30',
         location: 'Setup Guimarães and Azurém Campus',
         highlight: 'Idea validation and prototyping',
@@ -645,7 +631,7 @@
       'act-mostra-braga': {
         title: 'START POINT Summit: Braga Career Fair',
         category: 'Career Fair',
-        date: 'October 20–21',
+        date: 'October 20–21, 2026',
         time: '10:00 to 18:00',
         location: 'Gualtar Sports Hall',
         highlight: 'Free admission in the 18th edition',
@@ -654,7 +640,7 @@
       },
       'act-demo-day': {
         category: 'Pitch & Investment',
-        date: 'October 21',
+        date: 'October 21, 2026',
         time: '15:30 to 17:45',
         location: 'Main Auditorium, Gualtar Sports Hall',
         highlight: 'Final pitch before jury and investors',
@@ -665,7 +651,7 @@
         title: 'Speed Interviews: Direct Recruiting',
         category: 'Career',
         city: 'Braga & Guimarães',
-        date: 'October 20 & November 18',
+        date: 'October 20 & November 18, 2026',
         time: '11:00 to 16:30 (10-min sessions)',
         location: 'Interview Lounge (Gualtar & Multiusos)',
         highlight: '1-on-1 interview with talent teams',
@@ -675,7 +661,7 @@
       'act-mentoring-point': {
         category: 'Mentoring',
         city: 'Braga & Online',
-        date: 'October 15–21',
+        date: 'October 15–21, 2026',
         time: '14:00 to 18:00',
         location: 'AAUMinho Mentoring Room / Hybrid',
         highlight: '1-on-1 guidance with founders and alumni',
@@ -685,7 +671,7 @@
       'act-workshop-prep': {
         title: 'Get Ready for the Summit',
         category: 'Training',
-        date: 'October 12–16',
+        date: 'October 12–16, 2026',
         time: '18:30 to 20:00',
         location: 'START POINT live stream',
         highlight: 'Training cycle with AAUMinho certificate',
@@ -695,7 +681,7 @@
       'act-mostra-guimaraes': {
         title: 'START POINT Summit: Guimarães Career Fair',
         category: 'Career Fair',
-        date: 'November 18',
+        date: 'November 18, 2026',
         time: '10:00 to 18:00',
         location: 'Multiusos de Guimarães',
         highlight: 'Industrial and tech organizations in Guimarães',
@@ -728,7 +714,7 @@
         title: 'Get Ready for the Summit Online',
         category: 'Training',
         scopeLabel: 'External',
-        date: 'October 12–16',
+        date: 'October 12–16, 2026',
         time: '18:30 to 20:00',
         location: 'START POINT live stream',
         highlight: 'Open to the community with certificate',
@@ -939,21 +925,18 @@
         modality: 'Hybrid',
         type: 'Paid internship (6 months)',
         stipend: '€950 / month + meal allowance',
-        postedAt: '2 hours ago',
         description: 'Join Bosch’s engineering and innovation team in Braga to develop intelligent perception algorithms in partnership with UMinho.'
       },
       'int-startupbraga-venture': {
         modality: 'On-site / Hybrid',
         type: 'Part-time internship (20h/week)',
         stipend: '€650 / month',
-        postedAt: 'Today',
         description: 'Operational support for tech startups incubated in Braga, pre-acceleration programs and KPI preparation for funding rounds.'
       },
       'int-ebankit-ux': {
         modality: 'Hybrid',
         type: 'Professional / summer internship',
         stipend: '€900 / month',
-        postedAt: 'Yesterday',
         description: 'Design interfaces and design systems for omnichannel digital banking platforms with an international footprint.'
       },
       'int-dst-sustentabilidade': {
@@ -961,7 +944,6 @@
         modality: 'On-site',
         type: 'Trainee program (9 months)',
         stipend: '€1,150 / month',
-        postedAt: '1 day ago',
         description: 'Contribute to sustainable engineering, energy efficiency and industrialized construction projects at one of the region’s largest groups.'
       },
       'int-infineon-chips': {
@@ -969,21 +951,18 @@
         modality: 'Hybrid',
         type: 'Curricular internship / thesis',
         stipend: '€880 / month',
-        postedAt: '2 days ago',
         description: 'Develop and validate embedded systems and energy-efficient semiconductors for industrial and automotive applications.'
       },
       'int-kpmg-advisory': {
         modality: 'Hybrid',
         type: 'Summer internship (July to September)',
         stipend: '€920 / month',
-        postedAt: '3 days ago',
         description: 'Join multidisciplinary teams working on financial advisory, company valuation and strategic transformation.'
       },
       'int-accenture-growth': {
         modality: 'Hybrid',
         type: 'Curricular / professional internship',
         stipend: '€950 / month',
-        postedAt: '3 days ago',
         description: 'Plan and execute data-driven digital strategies and brand positioning from the Braga innovation center.'
       },
       'int-biotech-aimen': {
@@ -992,7 +971,6 @@
         modality: 'Hybrid',
         type: 'R&D internship grant',
         stipend: '€980 / month',
-        postedAt: '4 days ago',
         description: 'Experimental research in biomedical devices, laser processing and new functional materials.'
       },
       'int-casais-people': {
@@ -1000,7 +978,6 @@
         modality: 'On-site / Hybrid',
         type: 'Curricular / summer internship',
         stipend: '€820 / month',
-        postedAt: '5 days ago',
         description: 'Support university recruiting programs, young talent development and legal compliance.'
       },
       'Founder-in-Residence Junior & Product Builder': {
@@ -1148,6 +1125,8 @@
 
   function localize(kind, item, keyOverride) {
     if (currentLang !== 'en' || !item) return item;
+    // Um item base editado no Estudio Admin deixa de usar a traducao antiga, que ja nao corresponde.
+    if (item.updatedAt && kind !== 'testimonial') return item;
     const map = DATA_EN[kind];
     if (!map) return item;
     const key = keyOverride !== undefined ? keyOverride : (item.id || item.name);

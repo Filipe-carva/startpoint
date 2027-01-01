@@ -3,7 +3,8 @@
 (function initStartPointEmailTemplates(global) {
   'use strict';
 
-  const DEFAULT_BASE_URL = 'https://startpoint.pt';
+  // Endereco do site. Quando houver dominio proprio, basta mudar esta linha.
+  const DEFAULT_BASE_URL = 'https://startpoint-virid.vercel.app';
 
   function normalizeLang(raw) {
     return String(raw || 'pt').toLowerCase().startsWith('en') ? 'en' : 'pt';
@@ -98,6 +99,29 @@
     return '\n' + valid.map((row) => `${row.label}: ${row.value}`).join('\n') + '\n';
   }
 
+  // ==================== ASSINATURA START POINT ====================
+  // So marca, emails institucionais e redes: sem nomes nem telefones.
+  // A assinatura e uma imagem unica, para o degrade e o contraste serem iguais em todos os
+  // programas de email, incluindo em modo escuro. Os contactos clicaveis ficam no rodape.
+  // /api/send-email troca o endereco da imagem por um anexo embutido no envio.
+  const SIGNATURE_LINKS = {
+    instagram: 'https://www.instagram.com/startpoint.pt/',
+    facebook: 'https://www.facebook.com/startpoint.pt/'
+  };
+
+  function buildSignatureHtml(lang, baseUrl) {
+    const isEn = lang === 'en';
+    const file = isEn ? 'signature' : 'assinatura';
+    const alt = isEn
+      ? 'START POINT. Careers, entrepreneurship and training at AAUMinho. startpoint@aaum.pt, liftoff@aaum.pt'
+      : 'START POINT. Emprego, empreendedorismo e formação da AAUMinho. startpoint@aaum.pt, liftoff@aaum.pt';
+    return `<a href="${escapeHtml(baseUrl)}" style="text-decoration:none;"><img src="${escapeHtml(baseUrl)}/assets/email/${file}.png" alt="${alt}" width="600" border="0" style="display:block;width:100%;max-width:600px;height:auto;border:0;" /></a>`;
+  }
+
+  function resolveAssetBase() {
+    return global.location && /^https?:$/.test(global.location.protocol) ? global.location.origin : DEFAULT_BASE_URL;
+  }
+
   function wrapEmailLayout(config, lang) {
     const isEn = lang === 'en';
     const baseUrl = resolveBaseUrl(config.ctaUrl);
@@ -125,6 +149,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(config.subject || safeTitle)}</title>
+  <style>
+    @media only screen and (max-width: 480px) {
+      .sp-pad { padding-left: 20px !important; padding-right: 20px !important; }
+    }
+  </style>
 </head>
 <body style="margin:0;padding:0;background-color:#f4f2fa;color:#1b1538;font-family:'DM Sans',Arial,sans-serif;">
   <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f4f2fa;padding:24px 12px;">
@@ -132,13 +161,13 @@
       <td align="center">
         <table role="presentation" cellpadding="0" cellspacing="0" width="600" style="max-width:600px;width:100%;background-color:#fdfcff;border:1px solid #d6d2ea;border-radius:16px;overflow:hidden;">
           <tr>
-            <td style="background-color:#362b70;padding:28px 32px;">
-              <p style="margin:0 0 6px 0;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#f24662;font-family:Montserrat,Arial,sans-serif;">START POINT</p>
+            <td class="sp-pad" style="background-color:#362b70;padding:28px 32px;">
+              <p style="margin:0 0 6px 0;font-size:12px;font-weight:700;letter-spacing:0.06em;color:#eceaf6;font-family:Montserrat,Arial,sans-serif;">START POINT</p>
               <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:700;color:#f7f6fb;font-family:Montserrat,Arial,sans-serif;">${safeTitle}</h1>
             </td>
           </tr>
           <tr>
-            <td style="padding:28px 32px 12px 32px;">
+            <td class="sp-pad" style="padding:28px 32px 12px 32px;">
               <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                   <td style="padding:0 0 12px 0;">
@@ -154,7 +183,7 @@
                 ${interestsBlock}
                 <tr>
                   <td style="padding:6px 0 8px 0;">
-                    <a href="${escapeHtml(safeCtaUrl)}" style="display:inline-block;padding:13px 22px;border-radius:10px;background-color:#f24662;color:#fffafc;text-decoration:none;font-size:14px;font-weight:700;font-family:Montserrat,Arial,sans-serif;">${safeCtaLabel}</a>
+                    <a href="${escapeHtml(safeCtaUrl)}" style="display:inline-block;padding:13px 22px;border-radius:10px;background-color:#d4324e;color:#fffafc;text-decoration:none;font-size:14px;font-weight:700;font-family:Montserrat,Arial,sans-serif;">${safeCtaLabel}</a>
                   </td>
                 </tr>
                 <tr>
@@ -167,7 +196,12 @@
             </td>
           </tr>
           <tr>
-            <td style="background-color:#eceaf6;border-top:1px solid #d6d2ea;padding:18px 32px;">
+            <td style="background-color:#ffffff;border-top:1px solid #d6d2ea;padding:0;">
+              ${buildSignatureHtml(lang, resolveAssetBase())}
+            </td>
+          </tr>
+          <tr>
+            <td class="sp-pad" style="background-color:#eceaf6;border-top:1px solid #d6d2ea;padding:18px 32px;">
               <p style="margin:0 0 6px 0;font-size:12px;line-height:1.5;color:#3f3863;font-family:'DM Sans',Arial,sans-serif;"><strong>START POINT 2.0</strong>, ${orgLabel}</p>
               <p style="margin:0;font-size:11px;line-height:1.5;color:#5c557d;font-family:'DM Sans',Arial,sans-serif;">
                 <a href="${escapeHtml(termsUrl)}" style="color:#362b70;text-decoration:underline;">${termsLabel}</a>
@@ -175,6 +209,10 @@
                 <a href="${escapeHtml(privacyUrl)}" style="color:#362b70;text-decoration:underline;">${privacyLabel}</a>
                 &nbsp;|&nbsp;
                 <a href="mailto:startpoint@aaum.pt" style="color:#362b70;text-decoration:underline;">startpoint@aaum.pt</a>
+                &nbsp;|&nbsp;
+                <a href="${SIGNATURE_LINKS.instagram}" style="color:#362b70;text-decoration:underline;">Instagram</a>
+                &nbsp;|&nbsp;
+                <a href="${SIGNATURE_LINKS.facebook}" style="color:#362b70;text-decoration:underline;">Facebook</a>
               </p>
             </td>
           </tr>
@@ -209,7 +247,9 @@
       'START POINT 2.0, AAUMinho',
       `${isEn ? 'Terms and Conditions' : 'Termos e Condições'}: ${baseUrl}/termos`,
       `${isEn ? 'Privacy Policy' : 'Política de Privacidade'}: ${baseUrl}/privacidade`,
-      `${isEn ? 'Contact' : 'Contacto'}: startpoint@aaum.pt`
+      `${isEn ? 'General' : 'Geral'}: startpoint@aaum.pt | Liftoff: liftoff@aaum.pt`,
+      `Instagram: ${SIGNATURE_LINKS.instagram}`,
+      `Facebook: ${SIGNATURE_LINKS.facebook}`
     );
     return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
@@ -546,6 +586,7 @@
 
   global.StartPointEmailTemplates = {
     render,
-    listTypes
+    listTypes,
+    buildSignatureHtml
   };
 })(window);

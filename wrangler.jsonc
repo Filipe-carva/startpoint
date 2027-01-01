@@ -1,0 +1,13 @@
+{
+  // Publicacao do site no Cloudflare Workers: npx wrangler deploy
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "startpoint",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // Os ficheiros publicados sao escolhidos em .assetsignore
+    "directory": "./",
+    "binding": "ASSETS"
+  }
+}

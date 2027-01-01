@@ -1,5 +1,5 @@
 // Camada de servicos Firebase + Fallback local: START POINT 2.0 (AAUMinho)
-// Compativel com file://, http://localhost e Vercel https://
+// Compativel com file://, http://localhost e https://
 (function initFirebaseServiceModule(global) {
   'use strict';
 
@@ -7,7 +7,7 @@
   const SDK_BASE = `https://www.gstatic.com/firebasejs/${SDK_VERSION}`;
 
   const STORAGE_KEYS = {
-    db: 'startpoint_db_v4',
+    db: 'startpoint_db_v5',
     session: 'startpoint_session_v4',
     accounts: 'startpoint_accounts_v4',
     emailOutbox: 'startpoint_email_outbox_v4'
@@ -757,8 +757,8 @@
     if (!name || name.length < 2) {
       throw new Error('Indica o teu nome completo.');
     }
-    if (!Number.isInteger(ageRaw) || ageRaw < 18 || ageRaw > 100) {
-      throw new Error('A idade deve ser igual ou superior a 18 anos.');
+    if (!Number.isInteger(ageRaw) || ageRaw < 17 || ageRaw > 100) {
+      throw new Error('A idade deve ser igual ou superior a 17 anos.');
     }
     if (!email || !email.includes('@')) {
       throw new Error('Indica um endereço de email válido.');
@@ -970,8 +970,8 @@
     if (safeName.length < 2) {
       throw new Error('Indica o teu nome completo.');
     }
-    if (!Number.isInteger(rawAge) || rawAge < 18 || rawAge > 100) {
-      throw new Error('A idade deve ser igual ou superior a 18 anos.');
+    if (!Number.isInteger(rawAge) || rawAge < 17 || rawAge > 100) {
+      throw new Error('A idade deve ser igual ou superior a 17 anos.');
     }
     if (safeStudentNumber.length < 2) {
       throw new Error('Indica o teu número de aluno ou identificação académica.');
@@ -1082,8 +1082,8 @@
 
     if (Object.prototype.hasOwnProperty.call(cleanUpdate, 'age')) {
       const parsedAge = Number(cleanUpdate.age);
-      if (!Number.isInteger(parsedAge) || parsedAge < 18 || parsedAge > 100) {
-        throw new Error('A idade deve ser igual ou superior a 18 anos.');
+      if (!Number.isInteger(parsedAge) || parsedAge < 17 || parsedAge > 100) {
+        throw new Error('A idade deve ser igual ou superior a 17 anos.');
       }
       cleanUpdate.age = parsedAge;
     }
@@ -1227,6 +1227,41 @@
     });
   }
 
+  // Conteudo base de js/data.js que pode ser alterado ou ocultado a partir do Estudio Admin.
+  function getSeedRows(colName) {
+    const src = global.STARTPOINT_DATA || {};
+    if (colName === 'companies') return src.companies || [];
+    if (colName === 'testimonials') return src.testimonials || [];
+    if (colName === 'gip_activities') return (src.gip && src.gip.activities) || [];
+    if (colName === 'liftoff_activities') return (src.liftoff && src.liftoff.activities) || [];
+    return [];
+  }
+
+  function findSeed(colName, id) {
+    if (colName === 'testimonials') return null;
+    return getSeedRows(colName).find((row) => row && String(row.id) === String(id)) || null;
+  }
+
+  // Junta o conteudo base com a base de dados: um documento com o mesmo id substitui o item base
+  // e active === false oculta-o. As imagens locais do item base mantem-se se nao houver outra.
+  function mergeWithSeeds(colName, rows) {
+    const byId = new Map(rows.map((row) => [String(row.id), row]));
+    const seeds = getSeedRows(colName);
+    const seedIds = new Set(seeds.map((seed) => String(seed.id)));
+    const merged = seeds.map((seed) => {
+      const row = byId.get(String(seed.id));
+      if (!row) return clone(seed);
+      const out = { ...row };
+      if (!out.logo && seed.logo) out.logo = seed.logo;
+      if (!out.image && !out.imageUrl && seed.image) out.image = seed.image;
+      return out;
+    });
+    return rows
+      .filter((row) => !seedIds.has(String(row.id)))
+      .concat(merged)
+      .filter((row) => row.active !== false);
+  }
+
   async function getCollection(name) {
     await init();
     const colName = resolveCollection(name);
@@ -1248,7 +1283,7 @@
       } else {
         snap = await fsMod.getDocs(fsMod.collection(state.db, colName));
       }
-      const rows = snap.docs.map(normalizeFirestoreDoc);
+      const rows = mergeWithSeeds(colName, snap.docs.map(normalizeFirestoreDoc));
       if (colName === 'testimonials') return hydrateTestimonials(rows);
       if (colName === 'submissions' && name !== 'submissions') {
         return rows.filter((r) => r.formType === name);
@@ -1313,15 +1348,31 @@
     if (state.mode === 'firebase') {
       const { fsMod } = state.sdk;
       const ref = fsMod.doc(state.db, colName, targetId);
+      const seed = findSeed(colName, targetId);
+      if (seed) {
+        const current = await fsMod.getDoc(ref);
+        if (!current.exists()) {
+          const full = sanitizeFirestoreItem(colName, { ...clone(seed), ...patch, id: targetId }, false);
+          full.createdAt = fsMod.serverTimestamp();
+          full.updatedAt = fsMod.serverTimestamp();
+          await fsMod.setDoc(ref, full);
+          const saved = normalizeFirestoreDoc(await fsMod.getDoc(ref));
+          return mergeWithSeeds(colName, [saved]).find((row) => String(row.id) === targetId) || saved;
+        }
+      }
       const fsPatch = sanitizeFirestoreItem(colName, patch, true);
       delete fsPatch.createdAt;
       delete fsPatch.createdBy;
       delete fsPatch.authorUid;
-      delete fsPatch.type;
-      delete fsPatch.email;
+      if (colName === 'submissions') {
+        delete fsPatch.type;
+        delete fsPatch.email;
+      }
       await fsMod.updateDoc(ref, { ...fsPatch, updatedAt: fsMod.serverTimestamp() });
       const snap = await fsMod.getDoc(ref);
-      return snap.exists() ? normalizeFirestoreDoc(snap) : { id: targetId, ...fsPatch };
+      if (!snap.exists()) return { id: targetId, ...fsPatch };
+      const row = normalizeFirestoreDoc(snap);
+      return seed ? (mergeWithSeeds(colName, [row]).find((r) => String(r.id) === targetId) || row) : row;
     }
 
     const db = getLocalDb();
@@ -1345,6 +1396,10 @@
 
     if (state.mode === 'firebase') {
       const { fsMod } = state.sdk;
+      if (findSeed(colName, targetId)) {
+        await updateItem(collectionName, targetId, { active: false }, adminUser);
+        return;
+      }
       await fsMod.deleteDoc(fsMod.doc(state.db, colName, targetId));
       return;
     }

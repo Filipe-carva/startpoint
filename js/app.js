@@ -32,9 +32,13 @@
     { id: 'magazines', label: 'Magazines' },
     { id: 'av', label: 'Vídeos e Podcasts' },
     { id: 'events', label: 'Eventos, GIP e Liftoff' },
+    { id: 'internships', label: 'Estágios' },
     { id: 'companies', label: 'Empresas' },
+    { id: 'requests', label: 'Pedidos' },
     { id: 'moderation', label: 'Opiniões e Admins' }
   ];
+
+  const PROGRAM_CATEGORIES = ['Programa', 'Mostra Empresarial', 'Empreendedorismo', 'Pitch e Investimento', 'Carreira', 'Mentoria', 'Formação'];
 
   const ADMIN_TYPES = [
     { id: 'video', label: 'Vídeo', group: 'av', collection: 'media', targetView: 'media', accept: 'video/*,.mp4,.webm,.mov', defaultCover: 'assets/images/act-demo-day.jpg', hint: 'Carrega um vídeo (MP4/WebM) ou cola um link do YouTube ou Vimeo.' },
@@ -90,13 +94,20 @@
     adminSubtab: 'overview',
     adminDraft: {
       type: 'video',
+      editId: '',
+      existingUrl: '',
+      existingCover: '',
       title: '',
       caption: '',
       category: '',
       city: 'Braga',
       scope: 'Interna',
+      dateStart: '',
+      dateEnd: '',
       date: '',
       time: '',
+      spotsTotal: '',
+      areas: [],
       location: '',
       duration: '',
       externalUrl: '',
@@ -106,6 +117,8 @@
       coverPreviewUrl: ''
     },
     magDraft: {
+      editId: '',
+      existingCover: '',
       title: '',
       caption: '',
       issue: '',
@@ -137,6 +150,9 @@
   let attendeesCache = { users: [], registrations: [], checkins: [], applications: [] };
   let demoAttendeesLoaded = false;
   let attendeesUsersFailed = false;
+  let adminEditingId = '';
+  let requestsCache = [];
+  let requestFilter = 'all';
 
   function saveUiState() {
     try {
@@ -220,6 +236,115 @@
     const d = new Date(isoOrStr);
     if (isNaN(d.getTime())) return String(isoOrStr);
     return d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  // ==================== DATAS E PRAZOS ====================
+  // As datas guardam-se em ISO 8601: 'AAAA-MM-DD' ou 'AAAA-MM-DD/AAAA-MM-DD'.
+  // Texto livre (ex.: 'Mediante marcação') continua a ser aceite e nunca fecha inscrições.
+  const ISO_RANGE_RE = /^(\d{4}-\d{2}-\d{2})?(?:\/(\d{4}-\d{2}-\d{2}))?$/;
+
+  function parseIsoRange(raw) {
+    const text = String(raw || '').trim();
+    const m = text ? text.match(ISO_RANGE_RE) : null;
+    if (!m) return null;
+    return { start: m[1] || '', end: m[2] || m[1] || '' };
+  }
+
+  function buildIsoRange(start, end) {
+    if (!start) return '';
+    return end && end !== start ? start + '/' + end : start;
+  }
+
+  function todayIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function formatIsoDay(iso) {
+    const p = String(iso).split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'pt-PT', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function formatWhen(raw) {
+    const range = parseIsoRange(raw);
+    if (!range) return String(raw || '');
+    if (!range.start || range.start === range.end) return formatIsoDay(range.end);
+    // No mesmo mes basta repetir o dia: '2 a 3 de março de 2027'.
+    const startText = range.start.slice(0, 7) === range.end.slice(0, 7) ? String(Number(range.start.slice(8))) : formatIsoDay(range.start);
+    return startText + L(' a ', ' to ') + formatIsoDay(range.end);
+  }
+
+  function isPastActivity(act) {
+    const range = parseIsoRange(act && act.date);
+    return Boolean(range && range.end < todayIso());
+  }
+
+  function sortByDate(list) {
+    const rank = act => {
+      const range = parseIsoRange(act.date);
+      if (!range) return '1';
+      return isPastActivity(act) ? '2' + range.end : '0' + (range.start || range.end);
+    };
+    return list.slice().sort((a, b) => rank(a).localeCompare(rank(b)));
+  }
+
+  // postedAt guarda 'publicacao/prazo' nas ofertas criadas no Estudio Admin.
+  function getInternshipDeadline(job) {
+    const text = String((job && job.postedAt) || '');
+    const range = parseIsoRange(text);
+    return range && text.includes('/') ? range.end : '';
+  }
+
+  function isOpenInternship(job) {
+    const deadline = getInternshipDeadline(job);
+    return !deadline || deadline >= todayIso();
+  }
+
+  function normalizeCompanyName(name) {
+    return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  function countCompanyOffers(name) {
+    const target = normalizeCompanyName(name);
+    if (!target) return 0;
+    return state.internships.filter(job => {
+      const company = normalizeCompanyName(job.company);
+      return isOpenInternship(job) && (company === target || company.startsWith(target + ' '));
+    }).length;
+  }
+
+  function buildEmptyState(title, text, actionHtml) {
+    return '<div class="panel-card empty-state">' +
+      '<h3>' + escapeHtml(title) + '</h3>' +
+      '<p class="text-muted">' + escapeHtml(text) + '</p>' +
+      (actionHtml || '') +
+    '</div>';
+  }
+
+  // Confirmacao na propria pagina antes de apagar.
+  let confirmResolver = null;
+
+  function confirmAction(title, text, actionLabel) {
+    settleConfirm(false);
+    const modal = document.getElementById('modal-content');
+    modal.innerHTML =
+      '<h3 id="modal-title">' + escapeHtml(title) + '</h3>' +
+      '<p class="text-muted mb-4">' + escapeHtml(text) + '</p>' +
+      '<div class="flex-row flex-wrap gap-2">' +
+        '<button type="button" class="btn btn-primary" onclick="app.settleConfirm(true)">' + escapeHtml(actionLabel) + '</button>' +
+        '<button type="button" class="btn btn-outline" id="confirm-cancel-btn" onclick="app.settleConfirm(false)">Cancelar</button>' +
+      '</div>';
+    document.getElementById('modal-overlay').classList.add('open');
+    document.getElementById('confirm-cancel-btn').focus();
+    return new Promise(resolve => { confirmResolver = resolve; });
+  }
+
+  function settleConfirm(answer) {
+    if (!confirmResolver) return;
+    const resolve = confirmResolver;
+    confirmResolver = null;
+    document.getElementById('modal-overlay')?.classList.remove('open');
+    resolve(Boolean(answer));
   }
 
   function getInitials(name) {
@@ -320,30 +445,21 @@
     const results = await Promise.allSettled(names.map(name => FS.getCollection(name)));
     const [actsRes, trnRes, intsRes, gipRes, loRes, mediaRes, testRes, compRes] = results;
 
-    if (actsRes.status === 'fulfilled' && Array.isArray(actsRes.value) && actsRes.value.length) {
+    if (actsRes.status === 'fulfilled' && Array.isArray(actsRes.value)) {
       state.activities = actsRes.value;
     }
-    if (trnRes.status === 'fulfilled' && Array.isArray(trnRes.value) && trnRes.value.length) {
+    if (trnRes.status === 'fulfilled' && Array.isArray(trnRes.value)) {
       state.trainings = trnRes.value;
     }
-    if (intsRes.status === 'fulfilled' && Array.isArray(intsRes.value) && intsRes.value.length) {
+    if (intsRes.status === 'fulfilled' && Array.isArray(intsRes.value)) {
       state.internships = intsRes.value;
     }
-    if (gipRes.status === 'fulfilled' && Array.isArray(gipRes.value)) {
-      state.gipActivities = gipRes.value.length ? gipRes.value : clone((D.gip && D.gip.activities) || []);
-    }
-    if (loRes.status === 'fulfilled' && Array.isArray(loRes.value)) {
-      state.liftoffActivities = loRes.value.length ? loRes.value : clone((D.liftoff && D.liftoff.activities) || []);
-    }
-    if (mediaRes.status === 'fulfilled' && Array.isArray(mediaRes.value)) {
-      state.media = mediaRes.value.length ? mediaRes.value : clone(D.mediaItems || []);
-    }
-    if (testRes.status === 'fulfilled' && Array.isArray(testRes.value)) {
-      state.testimonials = testRes.value.length ? testRes.value : clone(D.testimonials || []);
-    }
-    if (compRes && compRes.status === 'fulfilled' && Array.isArray(compRes.value)) {
-      state.companies = compRes.value.length ? compRes.value : clone(D.companies || []);
-    }
+    // O servico ja junta o conteudo base com a base de dados, por isso uma lista vazia e valida.
+    if (gipRes.status === 'fulfilled' && Array.isArray(gipRes.value)) state.gipActivities = gipRes.value;
+    if (loRes.status === 'fulfilled' && Array.isArray(loRes.value)) state.liftoffActivities = loRes.value;
+    if (mediaRes.status === 'fulfilled' && Array.isArray(mediaRes.value)) state.media = mediaRes.value;
+    if (testRes.status === 'fulfilled' && Array.isArray(testRes.value)) state.testimonials = testRes.value;
+    if (compRes.status === 'fulfilled' && Array.isArray(compRes.value)) state.companies = compRes.value;
   }
 
   function readLocalPhoto(uid) {
@@ -414,17 +530,13 @@
     }
   }
 
+  function findAboutVideo() {
+    const isPlayable = m => m.type === 'video' && m.url && !m.isPlaceholderMedia;
+    return state.media.find(m => m.featuredAbout && isPlayable(m)) || state.media.find(isPlayable) || null;
+  }
+
   function openAboutVideoModal() {
-    let saved = null;
-    try {
-      const raw = localStorage.getItem('startpoint_about_video_v15');
-      if (raw) saved = JSON.parse(raw);
-    } catch (e) {
-      saved = null;
-    }
-    const videoItem = state.media.find(m => m.type === 'video' && m.featuredAbout && m.url) ||
-      (saved && saved.url ? saved : null) ||
-      state.media.find(m => m.type === 'video' && m.url && !m.isPlaceholderMedia);
+    const videoItem = findAboutVideo();
 
     if (!videoItem) {
       navigate('media');
@@ -672,7 +784,7 @@
       if (res.sentViaApi === true) {
         showPcToast(L('Email enviado', 'Email sent'), L('Mensagem enviada', 'Message sent'), L('Email enviado para ', 'Email sent to ') + opts.toEmail + '.');
       } else if (res.queuedInFirestore === true) {
-        showPcToast(L('Email em fila', 'Email queued'), L('Processamento Firebase', 'Firebase processing'), L('Email em fila na Firebase para ', 'Email queued in Firebase for ') + opts.toEmail + '.');
+        showPcToast(L('Pedido de email registado', 'Email request saved'), L('Ainda não enviado', 'Not sent yet'), L('O pedido de email para ', 'The email request for ') + opts.toEmail + L(' ficou registado. O envio depende da ativação do serviço de email.', ' was saved. Delivery depends on the email service being active.'));
       } else if (state.mode === 'firebase') {
         showPcToast(L('Registo na conta', 'Saved to account'), L('Ação guardada no portal', 'Action saved in portal'), L('Sem envio automático de email neste momento; o registo ficou guardado na tua conta.', 'Automatic email delivery is unavailable right now; the record was saved to your account.'));
       }
@@ -736,10 +848,19 @@
   }
 
   // ==================== NAVEGACAO ====================
+  // Barra do navegador no telemovel acompanha o tema da aba aberta (roxo, GIP verde, Liftoff azul).
+  function syncThemeColorMeta() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const color = getComputedStyle(document.body).getPropertyValue('--color-theme-bar').trim();
+    if (color) meta.setAttribute('content', color);
+  }
+
   function applyActiveView(viewId, shouldScroll) {
     const target = document.getElementById('view-' + viewId) ? viewId : 'home';
     ui.currentView = target;
     document.body.dataset.theme = target === 'gip' ? 'gip' : (target === 'liftoff' ? 'liftoff' : 'brand');
+    syncThemeColorMeta();
     saveUiState();
 
     document.querySelectorAll('.view-section').forEach(sec => {
@@ -1065,8 +1186,8 @@
       setFormError('register-error', L('Preenche todos os campos obrigatórios.', 'Please fill in all required fields.'));
       return;
     }
-    if (age < 18 || age > 100) {
-      setFormError('register-error', L('A idade deve ser igual ou superior a 18 anos.', 'Age must be 18 or older.'));
+    if (age < 17 || age > 100) {
+      setFormError('register-error', L('A idade deve ser igual ou superior a 17 anos.', 'Age must be 17 or older.'));
       return;
     }
     if (password.length < 6) {
@@ -1252,8 +1373,8 @@
       setFormError('gon-error', L('Preenche nome, idade, número de aluno e curso.', 'Fill in your name, age, student number and degree.'));
       return;
     }
-    if (age < 18 || age > 100) {
-      setFormError('gon-error', L('A idade deve ser igual ou superior a 18 anos.', 'Age must be 18 or older.'));
+    if (age < 17 || age > 100) {
+      setFormError('gon-error', L('A idade deve ser igual ou superior a 17 anos.', 'Age must be 17 or older.'));
       return;
     }
     if (!acceptedLegal) {
@@ -1447,8 +1568,8 @@
       setFormError('profile-edit-error', L('Preenche nome completo, número de aluno e curso.', 'Fill in your full name, student number and degree.'));
       return;
     }
-    if (!Number.isFinite(age) || age < 18 || age > 100) {
-      setFormError('profile-edit-error', L('A idade deve ser igual ou superior a 18 anos.', 'Age must be 18 or older.'));
+    if (!Number.isFinite(age) || age < 17 || age > 100) {
+      setFormError('profile-edit-error', L('A idade deve ser igual ou superior a 17 anos.', 'Age must be 17 or older.'));
       return;
     }
 
@@ -1482,7 +1603,7 @@
         points: state.user.points || 0,
         enrolledActivities: state.user.enrolledActivities.map(id => {
           const act = findAnyActivity(id);
-          return act ? { id: act.id, title: act.title, date: act.date || '', location: act.location || '' } : { id };
+          return act ? { id: act.id, title: act.title, date: formatWhen(act.date) || '', location: act.location || '' } : { id };
         }),
         appliedInternships: state.user.appliedInternships,
         checkedInActivities: state.user.checkedInActivities || [],
@@ -1558,7 +1679,7 @@
           '<form id="profile-edit-form" class="mt-3" onsubmit="app.handleProfileUpdate(event)" novalidate>' +
             '<div class="form-grid-2">' +
               '<div class="form-group"><label for="prof-name">' + escapeHtml(L('Nome completo *', 'Full name *')) + '</label><input type="text" id="prof-name" class="form-control" value="' + escapeHtml(u.name) + '" required></div>' +
-              '<div class="form-group"><label for="prof-age">' + escapeHtml(L('Idade (18+) *', 'Age (18+) *')) + '</label><input type="number" id="prof-age" class="form-control" min="18" max="100" value="' + escapeHtml(u.age) + '" required></div>' +
+              '<div class="form-group"><label for="prof-age">' + escapeHtml(L('Idade (17+) *', 'Age (17+) *')) + '</label><input type="number" id="prof-age" class="form-control" min="17" max="100" value="' + escapeHtml(u.age) + '" required></div>' +
             '</div>' +
             '<div class="form-grid-2">' +
               '<div class="form-group"><label for="prof-student-number">' + escapeHtml(L('Número de aluno *', 'Student number *')) + '</label><input type="text" id="prof-student-number" class="form-control" value="' + escapeHtml(u.studentNumber) + '" required></div>' +
@@ -1604,7 +1725,7 @@
                 '<div class="milestone-item done">' +
                   '<div class="milestone-left">' +
                     '<div class="milestone-code">QR</div>' +
-                    '<div><h4>' + escapeHtml(act.title) + '</h4><p>' + escapeHtml(act.date || '') + (act.location ? ', ' + escapeHtml(act.location) : '') + '</p></div>' +
+                    '<div><h4>' + escapeHtml(act.title) + '</h4><p>' + escapeHtml(formatWhen(act.date)) + (act.location ? ', ' + escapeHtml(act.location) : '') + '</p></div>' +
                   '</div>' +
                   '<button type="button" class="btn btn-outline btn-sm" onclick="app.openPersonalQrModal()">' + escapeHtml(L('Ver QR Universal', 'View Universal QR')) + '</button>' +
                 '</div>'
@@ -1642,14 +1763,53 @@
     return rawCity || 'Gualtar, Braga';
   }
 
+  // Preenche as linhas da grelha: linhas de 3 e, no fim, 2 cartoes mais largos em vez de um espaco vazio.
+  function balanceGrid(grid) {
+    const cards = Array.from(grid.children).filter(el => el.tagName === 'ARTICLE');
+    const rest = cards.length % 3;
+    const wide = cards.length < 2 || rest === 0 ? 0 : (rest === 2 ? 2 : 4);
+    grid.classList.add('grid-balanced');
+    cards.forEach((card, idx) => card.classList.toggle('card-wide', idx >= cards.length - wide));
+  }
+
+  // GIP e Liftoff: um so bloco. Um servico ou programa ligado a uma atividade (activityId) aparece so
+  // no cartao dessa atividade, gerido no Estudio Admin; os restantes aparecem como cartao informativo.
+  function renderOfficeActivities(gridId, activities, topics, kind) {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+    const isLiftoff = kind === 'liftoffProgram';
+    const list = (topics || []).filter(topic => topic && typeof topic === 'object');
+    const cards = sortByDate(activities).map(act => {
+      const topic = list.find(x => x.activityId === act.id);
+      const label = topic ? LX(kind, topic).stage : '';
+      return buildActivityCard(act, { label: label || '' });
+    });
+    const info = list.filter(topic => !topic.activityId).map(rawTopic => {
+      const topic = LX(kind, rawTopic);
+      return '<article class="activity-card activity-card-info">' +
+        '<div class="activity-card-body">' +
+          (topic.stage ? '<div class="card-top-meta"><span class="meta-plain-label">' + escapeHtml(topic.stage) + '</span></div>' : '') +
+          '<h3>' + escapeHtml(topic.title || topic.name) + '</h3>' +
+          '<p>' + escapeHtml(topic.description || topic.desc || '') + '</p>' +
+          '<div class="info-card-action">' +
+            (isLiftoff
+              ? '<button type="button" class="btn btn-outline btn-sm" onclick="app.openIdeaModal()">' + escapeHtml(L('Submeter projeto', 'Submit project')) + '</button>'
+              : '<a class="btn btn-outline btn-sm" href="mailto:' + escapeHtml((D.gip && D.gip.email) || 'aaum@aaum.pt') + '">' + escapeHtml(L('Contactar GIP', 'Contact GIP')) + '</a>') +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    });
+    grid.innerHTML = cards.concat(info).join('') ||
+      buildEmptyState(L('Atividades em preparação', 'Activities in preparation'), L('As próximas sessões serão publicadas aqui.', 'Upcoming sessions will be published here.'));
+    balanceGrid(grid);
+  }
+
   function buildActivityCard(rawAct, options) {
     const opts = options || {};
     const act = LX('activity', rawAct);
     const enrolled = state.user && state.user.enrolledActivities.includes(act.id);
-    const total = Math.max(1, Number(act.spotsTotal) || 60);
-    const taken = Math.min(total, Number(act.spotsTaken) || 0);
-    const pct = Math.min(100, Math.round((taken / total) * 100));
-    const spotsLeft = Math.max(0, total - taken);
+    const total = Number(act.spotsTotal) || 0;
+    const ended = isPastActivity(rawAct);
     const imgUrl = sanitizeUrl(act.image || act.imageUrl || act.coverUrl || 'assets/images/hero-summit.jpg', true) || 'assets/images/hero-summit.jpg';
     const desc = act.description || act.caption || '';
     const campusLabel = formatCampusLabel(rawAct.city || act.city, rawAct.location || act.location);
@@ -1661,46 +1821,56 @@
         '</div>' +
         '<div class="activity-card-body">' +
           '<div class="card-top-meta">' +
-            '<span class="meta-plain-label">' + escapeHtml(act.category || L('Atividade', 'Activity')) + '</span>' +
+            '<span class="meta-plain-label">' + escapeHtml(opts.label || act.category || L('Atividade', 'Activity')) + '</span>' +
             '<span class="campus-label">' + escapeHtml(campusLabel) + '</span>' +
           '</div>' +
           '<h3>' + escapeHtml(act.title || L('Título da atividade', 'Activity title')) + '</h3>' +
           (desc ? '<p>' + escapeHtml(desc) + '</p>' : '') +
           '<div class="activity-meta-list">' +
-            (act.date ? '<span>' + SVG.calendar + ' ' + escapeHtml(act.date) + (act.time ? ', ' + escapeHtml(act.time) : '') + '</span>' : '') +
+            (act.date ? '<span>' + SVG.calendar + ' ' + escapeHtml(formatWhen(act.date)) + (act.time ? ', ' + escapeHtml(act.time) : '') + '</span>' : '') +
             (act.location ? '<span>' + SVG.pin + ' ' + escapeHtml(act.location) + '</span>' : '') +
             (act.highlight ? '<span>' + SVG.users + ' ' + escapeHtml(act.highlight) + '</span>' : '') +
           '</div>' +
-          '<div class="spots-bar">' +
-            '<div class="spots-meta"><span>' + escapeHtml(L('Ocupação: ', 'Capacity: ')) + pct + '%</span><span>' + spotsLeft + ' ' + escapeHtml(L('lugares', 'spots left')) + '</span></div>' +
-            '<div class="progress-track"><div class="progress-fill" data-progress="' + pct + '"></div></div>' +
-          '</div>' +
+          (total ? '<div class="spots-bar"><div class="spots-meta"><span>' + escapeHtml(L('Lotação: ', 'Capacity: ')) + total + ' ' + escapeHtml(L('lugares', 'places')) + '</span></div></div>' : '') +
           '<div class="flex-row gap-2 mt-3">' +
             (opts.preview
               ? '<button type="button" class="btn btn-primary btn-sm w-full" disabled>' + escapeHtml(L('Pré-visualização', 'Preview')) + '</button>'
               : enrolled
                 ? '<button type="button" class="btn btn-confirmed btn-sm w-full" onclick="app.openTicketModal(\'' + escapeHtml(act.id) + '\')">' + SVG.qr + '<span>' + escapeHtml(L('Ver bilhete QR', 'View QR ticket')) + '</span></button>' +
-                  '<button type="button" class="btn btn-outline btn-sm" onclick="app.cancelActivity(\'' + escapeHtml(act.id) + '\')">' + escapeHtml(L('Cancelar', 'Cancel')) + '</button>'
-                : '<button type="button" class="btn btn-primary btn-sm w-full" onclick="app.enrollActivity(\'' + escapeHtml(act.id) + '\')">' + escapeHtml(L('Inscrever na atividade', 'Register for activity')) + '</button>') +
+                  (ended ? '' : '<button type="button" class="btn btn-outline btn-sm" onclick="app.cancelActivity(\'' + escapeHtml(act.id) + '\')">' + escapeHtml(L('Cancelar', 'Cancel')) + '</button>')
+                : ended
+                  ? '<button type="button" class="btn btn-outline btn-sm w-full" disabled>' + escapeHtml(L('Inscrições encerradas', 'Registration closed')) + '</button>'
+                  : '<button type="button" class="btn btn-primary btn-sm w-full" onclick="app.enrollActivity(\'' + escapeHtml(act.id) + '\')">' + escapeHtml(L('Inscrever na atividade', 'Register for activity')) + '</button>') +
           '</div>' +
         '</div>' +
       '</article>'
     );
   }
 
-  function applyProgressBars(scope) {
-    (scope || document).querySelectorAll('[data-progress]').forEach(el => {
-      const val = Math.max(0, Math.min(100, Number(el.dataset.progress) || 0));
-      el.style.width = val + '%';
-    });
+  // Datas da proxima Summit: lidas das atividades 'Mostra Empresarial' publicadas no Estudio Admin.
+  function renderSummitDates() {
+    const fairs = sortByDate(state.activities.filter(a => a.category === 'Mostra Empresarial' && parseIsoRange(a.date) && !isPastActivity(a)));
+    const fill = (id, city) => {
+      const el = document.getElementById(id);
+      const act = fairs.find(a => String(a.city || '').includes(city));
+      if (el) el.textContent = act ? formatWhen(act.date) + (act.location ? ', ' + act.location : '') : L('Data por anunciar', 'Date to be announced');
+      return act ? city + ', ' + formatWhen(act.date) : '';
+    };
+    const known = [fill('summit-date-braga', 'Braga'), fill('summit-date-guimaraes', 'Guimarães')].filter(Boolean);
+    const line = document.getElementById('hero-dates-line');
+    if (line) {
+      line.textContent = known.length
+        ? L('Próxima Summit: ', 'Next Summit: ') + known.join(' | ')
+        : L('Próxima Summit: datas por anunciar', 'Next Summit: dates to be announced');
+    }
   }
 
   function renderHomeFeaturedActivities() {
     const box = document.getElementById('home-featured-activities');
     if (!box) return;
-    const featuredIds = ['act-startup-point', 'act-setup-idea', 'act-demo-day'];
-    let list = state.activities.filter(a => featuredIds.includes(a.id));
-    if (!list.length) list = state.activities.slice(0, 3);
+    const list = sortByDate(state.activities.filter(a => !isPastActivity(a))).slice(0, 3);
+    toggleHidden(document.getElementById('home-featured-section'), !list.length);
+    renderSummitDates();
     box.innerHTML = list.map(rawAct => {
       const act = LX('activity', rawAct);
       const imgUrl = sanitizeUrl(act.image || act.imageUrl || act.coverUrl || 'assets/images/hero-summit.jpg', true) || 'assets/images/hero-summit.jpg';
@@ -1711,7 +1881,7 @@
             '<img src="' + escapeHtml(imgUrl) + '" alt="' + escapeHtml(act.title) + '" loading="lazy" width="640" height="360">' +
           '</div>' +
           '<div class="news-card-body">' +
-            '<p class="news-meta">' + escapeHtml((act.date || '') + (act.city ? ', ' + act.city : '')) + '</p>' +
+            '<p class="news-meta">' + escapeHtml(formatWhen(act.date) + (act.city ? ', ' + act.city : '')) + '</p>' +
             '<h3><span class="program-title-accent">' + escapeHtml(act.title) + '</span></h3>' +
             '<p>' + escapeHtml(act.description || '') + '</p>' +
             '<div class="news-card-actions">' +
@@ -1732,7 +1902,7 @@
     if (!logos.length) return;
     const makeTile = (item, isDup) =>
       '<button type="button" class="partner-logo-tile"' +
-      (isDup ? ' aria-hidden="true" tabindex="-1"' : ' aria-label="Ver estágios de ' + escapeHtml(item.name) + '"') +
+      (isDup ? ' aria-hidden="true" tabindex="-1"' : ' aria-label="' + escapeHtml(L('Ver ', 'View ') + item.name) + '"') +
       ' onclick="app.jumpToCompanyInternships(\'' + escapeHtml(item.filterKey || item.name) + '\')">' +
         '<img src="' + escapeHtml(sanitizeUrl(item.logo, false)) + '" alt="' + (isDup ? '' : escapeHtml(item.name)) + '" loading="lazy" width="160" height="64">' +
       '</button>';
@@ -1747,17 +1917,6 @@
       c.classList.toggle('active', c.dataset.filter === f);
     });
     renderActivities();
-  }
-
-  function quickEnrollFromHero(actId) {
-    if (!state.user) {
-      ui.pendingEnrollId = actId;
-      saveUiState();
-      openAuthModal('login');
-      return;
-    }
-    navigate('activities');
-    enrollActivity(actId);
   }
 
   async function enrollActivity(actId) {
@@ -1775,10 +1934,15 @@
       return;
     }
 
+    if (isPastActivity(act)) {
+      showPcToast(L('Programa', 'Program'), L('Inscrições encerradas', 'Registration closed'), L('Esta atividade já se realizou.', 'This activity has already taken place.'));
+      return;
+    }
+
     const code = 'SP-' + state.user.studentNumber + '-' + String(act.id).slice(-4).toUpperCase();
     try {
       if (FS && typeof FS.registerActivity === 'function') {
-        await FS.registerActivity(act, state.user, code);
+        await FS.registerActivity(Object.assign({}, act, { date: formatWhen(act.date) }), state.user, code);
       }
     } catch (err) {
       showPcToast(L('Erro na inscrição', 'Registration error'), L('Não foi possível registar a inscrição', 'Could not complete registration'), err && err.message ? err.message : L('Tenta novamente.', 'Please try again.'));
@@ -1786,7 +1950,6 @@
     }
 
     state.user.enrolledActivities.push(actId);
-    act.spotsTaken = Math.min(Number(act.spotsTotal) || 60, (Number(act.spotsTaken) || 0) + 1);
     completeMilestone('m-activity');
     if (act.category === 'Empreendedorismo' || act.category === 'Pitch e Investimento') {
       completeMilestone('m-venture');
@@ -1800,7 +1963,7 @@
         tag: 'Programa Oficial',
         intro: 'Inscrição registada em "' + act.title + '":',
         bullets: [
-          'Data: ' + (act.date || 'A confirmar') + (act.time ? ', ' + act.time : ''),
+          'Data: ' + (formatWhen(act.date) || 'A confirmar') + (act.time ? ', ' + act.time : ''),
           'Local: ' + (act.location || 'Universidade do Minho'),
           'Referência QR: ' + code
         ],
@@ -1808,7 +1971,7 @@
         templateVars: {
           name: state.user.name,
           activityTitle: act.title,
-          date: act.date || 'A confirmar',
+          date: formatWhen(act.date) || 'A confirmar',
           location: act.location || 'Universidade do Minho',
           ticketCode: code,
           interests: state.user.interests.map(getAreaLabel)
@@ -1845,7 +2008,6 @@
     }
     state.user.enrolledActivities = state.user.enrolledActivities.filter(id => id !== actId);
     const act = findAnyActivity(actId);
-    if (act && act.spotsTaken > 0) act.spotsTaken -= 1;
     await persistUserProfile();
     renderActivities();
     renderTrainings();
@@ -1880,6 +2042,19 @@
       return true;
     });
 
+    toggleHidden(grid.parentElement.querySelector('.filter-bar'), !state.activities.length);
+    if (!state.activities.length) {
+      grid.innerHTML = buildEmptyState(
+        L('Programa em preparação', 'Programme in preparation'),
+        L('As próximas atividades serão publicadas aqui. Até lá, o GIP e o Liftoff continuam disponíveis.', 'Upcoming activities will be published here. Until then, GIP and Liftoff remain available.'),
+        '<div class="flex-row flex-wrap gap-2 mt-3 empty-state-actions">' +
+          '<button type="button" class="btn btn-primary btn-sm" onclick="app.navigate(\'gip\')">' + escapeHtml(L('Conhecer o GIP', 'Discover GIP')) + '</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="app.navigate(\'liftoff\')">' + escapeHtml(L('Conhecer o Liftoff', 'Discover Liftoff')) + '</button>' +
+        '</div>'
+      );
+      return;
+    }
+
     if (!list.length) {
       grid.innerHTML =
         '<div class="panel-card text-center">' +
@@ -1890,8 +2065,8 @@
       return;
     }
 
-    grid.innerHTML = list.map(a => buildActivityCard(a)).join('');
-    applyProgressBars(grid);
+    grid.innerHTML = sortByDate(list).map(a => buildActivityCard(a)).join('');
+    balanceGrid(grid);
   }
 
   // ==================== GIP E LIFTOFF (VERDE E BRANCO + FOTOS REAIS) ====================
@@ -1942,34 +2117,10 @@
         '</div>';
     }
 
-    const servicesBox = document.getElementById('gip-services-grid');
-    if (servicesBox) {
-      servicesBox.innerHTML = (gip.services || []).map((rawSvc, idx) => {
-        const svc = typeof rawSvc === 'string' ? rawSvc : LX('gipService', rawSvc);
-        const title = typeof svc === 'string' ? svc : svc.title;
-        const desc = typeof svc === 'string' ? '' : (svc.description || svc.desc || '');
-        const isLead = idx === 0;
-        return (
-          '<article class="service-item' + (isLead ? ' bento-lead-green' : '') + '">' +
-            '<span class="feature-index">0' + (idx + 1) + '</span>' +
-            '<div><h4>' + escapeHtml(title) + '</h4>' + (desc ? '<p>' + escapeHtml(desc) + '</p>' : '') + '</div>' +
-          '</article>'
-        );
-      }).join('');
-    }
-
     renderTeamGrid('gip-team-grid', gip.team || []);
     renderFacilityCarousel('gip');
 
-    const actBox = document.getElementById('gip-activities-grid');
-    if (actBox) {
-      if (!state.gipActivities.length) {
-        actBox.innerHTML = '<div class="panel-card text-center"><p class="text-muted">' + escapeHtml(L('Sem atividades GIP publicadas neste momento.', 'No GIP activities published at this moment.')) + '</p></div>';
-      } else {
-        actBox.innerHTML = state.gipActivities.map(a => buildActivityCard(a)).join('');
-        applyProgressBars(actBox);
-      }
-    }
+    renderOfficeActivities('gip-activities-grid', state.gipActivities, gip.services, 'gipService');
   }
 
   function renderLiftoff() {
@@ -1988,35 +2139,10 @@
         '</div>';
     }
 
-    const progBox = document.getElementById('liftoff-programs-grid');
-    if (progBox) {
-      progBox.innerHTML = (lo.programs || []).map((rawProg, idx) => {
-        const prog = typeof rawProg === 'string' ? rawProg : LX('liftoffProgram', rawProg);
-        const title = typeof prog === 'string' ? prog : (prog.title || prog.name);
-        const desc = typeof prog === 'string' ? L('Iniciativa do gabinete Liftoff da AAUMinho.', 'Initiative by AAUMinho’s Liftoff office.') : (prog.description || prog.desc || '');
-        const tag = typeof prog === 'object' && prog.stage ? prog.stage : L('Programa Liftoff', 'Liftoff Program');
-        const isLead = idx === 0;
-        return (
-          '<article class="program-card' + (isLead ? ' bento-lead-green' : '') + '">' +
-            '<span class="feature-index">0' + (idx + 1) + '</span>' +
-            '<div><span class="meta-plain-label">' + escapeHtml(tag) + '</span><h3>' + escapeHtml(title) + '</h3><p>' + escapeHtml(desc) + '</p></div>' +
-          '</article>'
-        );
-      }).join('');
-    }
-
     renderTeamGrid('liftoff-team-grid', lo.team || []);
     renderFacilityCarousel('liftoff');
 
-    const actBox = document.getElementById('liftoff-activities-grid');
-    if (actBox) {
-      if (!state.liftoffActivities.length) {
-        actBox.innerHTML = '<div class="panel-card text-center"><p class="text-muted">' + escapeHtml(L('Sem atividades Liftoff publicadas neste momento.', 'No Liftoff activities published at this moment.')) + '</p></div>';
-      } else {
-        actBox.innerHTML = state.liftoffActivities.map(a => buildActivityCard(a)).join('');
-        applyProgressBars(actBox);
-      }
-    }
+    renderOfficeActivities('liftoff-activities-grid', state.liftoffActivities, lo.programs, 'liftoffProgram');
   }
 
   // ==================== MEDIA HUB ====================
@@ -2133,6 +2259,15 @@
     const grid = document.getElementById('media-grid');
     if (!grid) return;
     const filterBar = document.getElementById('media-filter-bar');
+    toggleHidden(document.getElementById('about-play-btn'), !findAboutVideo());
+    if (!state.media.length) {
+      toggleHidden(filterBar, true);
+      grid.innerHTML = buildEmptyState(
+        L('Conteúdos em preparação', 'Content in preparation'),
+        L('Os vídeos, podcasts e magazines da START POINT serão publicados aqui.', 'START POINT videos, podcasts and magazines will be published here.')
+      );
+      return;
+    }
     if (!state.user) {
       toggleHidden(filterBar, true);
       grid.innerHTML =
@@ -2428,7 +2563,7 @@
       return;
     }
     const job = state.internships.find(i => i.id === intId);
-    if (!job || state.user.appliedInternships.includes(intId)) return;
+    if (!job || !isOpenInternship(job) || state.user.appliedInternships.includes(intId)) return;
 
     try {
       if (FS && typeof FS.submitApplication === 'function') {
@@ -2459,7 +2594,7 @@
         bullets: [
           'Posição: ' + job.role,
           'Entidade: ' + job.company,
-          'Condições: ' + job.stipend + ' (' + job.modality + ')',
+          'Condições: ' + ([job.stipend, job.modality].filter(Boolean).join(', ') || 'A confirmar'),
           'Etapa 04 do Passaporte atualizada'
         ]
       });
@@ -2476,80 +2611,7 @@
     renderPassport();
   }
 
-  function simulateNewInternshipPublished() {
-    const selector = document.getElementById('sim-internship-area');
-    let chosenArea = selector ? selector.value : 'auto';
-    if (chosenArea === 'auto') {
-      chosenArea = state.user && state.user.interests.length ? state.user.interests[0] : 'empreendedorismo';
-    }
-
-    const pool = D.simulatedNewInternships || [];
-    if (!pool.length) return;
-    const template = pool.find(p => p.areas[0] === chosenArea) || pool[ui.simCursor % pool.length];
-    ui.simCursor += 1;
-
-    const newJob = Object.assign(clone(template), {
-      id: 'int-live-' + Date.now(),
-      seedKey: template.role,
-      postedAt: 'Publicada agora',
-      areas: [chosenArea].concat(template.areas.filter(a => a !== chosenArea)).slice(0, 2)
-    });
-
-    state.internships.unshift(newJob);
-    saveUiState();
-    updateCountersAndNav();
-
-    if (!state.user) {
-      pushNotification({
-        title: L('Nova oferta: ', 'New offer: ') + newJob.company,
-        body: L('Entra na tua conta para receber alertas apenas das tuas áreas.', 'Sign in to receive alerts only for your areas of interest.'),
-        category: L('Estágios', 'Internships')
-      });
-      renderInternships();
-      return;
-    }
-
-    const locNewJob = LX('internship', newJob);
-    const match = evaluateInternshipMatch(newJob, state.user);
-    if (match.matched && state.user.prefEmail) {
-      sendStudentEmail({
-        toEmail: state.user.email,
-        toName: state.user.name,
-        subject: 'Nova oferta compatível (' + match.score + '%): ' + newJob.role,
-        tag: 'Alerta de Estágio',
-        intro: 'Foi publicada uma vaga na área "' + match.matchedAreas.map(getAreaLabel).join(', ') + '":',
-        bullets: [
-          'Entidade: ' + newJob.company + ', ' + newJob.city,
-          'Condições: ' + newJob.stipend
-        ],
-        templateType: 'internship_match',
-        templateVars: {
-          name: state.user.name,
-          company: newJob.company,
-          role: newJob.role,
-          stipend: newJob.stipend,
-          score: match.score,
-          interests: match.matchedAreas.map(getAreaLabel)
-        }
-      });
-      pushNotification({
-        title: L('Alerta enviado (', 'Alert sent (') + match.score + '%)',
-        body: locNewJob.company + ': ' + locNewJob.role,
-        category: L('Alerta de Estágio', 'Internship Alert')
-      });
-    } else {
-      pushNotification({
-        title: L('Filtro seletivo ativo', 'Selective filter active'),
-        body: L(
-          'Vaga de ' + getAreaLabel(chosenArea) + ' publicada sem envio de email por estar fora das tuas áreas.',
-          'An opening in ' + getAreaLabel(chosenArea) + ' was posted without sending an email because it is outside your areas.'
-        ),
-        category: L('Filtro de Email', 'Email Filter')
-      });
-    }
-    renderInternships();
-  }
-
+  // ==================== FORMACOES ====================
   function setTrainingFilter(f) {
     ui.trainingFilter = f;
     document.querySelectorAll('#training-filters .filter-chip').forEach(c => {
@@ -2563,7 +2625,7 @@
     if (!box || !window.StartPointAcademy) return;
     const lang = getLang();
     const tracks = window.StartPointAcademy.getTracks(lang);
-    const heading = window.StartPointI18n ? window.StartPointI18n.t('academy.heading') : 'START POINT Academy 2.0 (PAO 2027)';
+    const heading = window.StartPointI18n ? window.StartPointI18n.t('academy.heading') : 'START POINT Academy';
     const note = window.StartPointI18n ? window.StartPointI18n.t('academy.note') : 'Quatro trilhos práticos e o módulo Academy Inclusiva ("Working in Portugal") para estudantes internacionais.';
     box.innerHTML =
       '<h3>' + escapeHtml(heading) + '</h3>' +
@@ -2574,7 +2636,6 @@
             '<span class="meta-plain-label">' + escapeHtml(tr.code) + '</span>' +
             '<h4>' + escapeHtml(tr.title) + '</h4>' +
             '<p>' + escapeHtml(tr.summary) + '</p>' +
-            '<span class="deposit-note">' + escapeHtml(window.StartPointAcademy.getDepositLabel(tr, lang)) + '</span>' +
           '</article>'
         ).join('') +
       '</div>';
@@ -2605,6 +2666,15 @@
       return true;
     });
 
+    toggleHidden(grid.parentElement.querySelector('.filter-bar'), !state.trainings.length);
+    if (!state.trainings.length) {
+      grid.innerHTML = buildEmptyState(
+        L('Calendário em preparação', 'Schedule in preparation'),
+        L('As próximas formações serão publicadas aqui.', 'Upcoming trainings will be published here.')
+      );
+      return;
+    }
+
     if (!list.length) {
       grid.innerHTML =
         '<div class="panel-card text-center">' +
@@ -2618,18 +2688,13 @@
     grid.innerHTML = list.map(rawT => {
       const t = LX('activity', rawT);
       const lang = getLang();
-      const depStatus = window.StartPointAcademy ? window.StartPointAcademy.getDepositStatus(t.id, state.user) : 'none';
-      const depEur = t.depositEur !== undefined ? Number(t.depositEur) : (String(t.scope || '') === 'Externa' ? 5 : 0);
-      const depText = depStatus === 'refunded'
-        ? L('Caução devolvida (presença confirmada via QR)', 'Deposit refunded (QR verified)')
-        : (window.StartPointAcademy ? window.StartPointAcademy.getDepositLabel({ depositEur: depEur }, lang) : '');
       const scopeLabel = t.scopeLabel || (t.scope ? (lang === 'en' ? (t.scope === 'Interna' ? 'Internal Training' : t.scope === 'Externa' ? 'External Training' : t.scope) : 'Formação ' + t.scope) : '');
       return buildActivityCard(Object.assign({}, t, {
         category: scopeLabel || (t.category || L('Formação', 'Training')),
-        highlight: depText || t.highlight || ''
+        highlight: t.highlight || ''
       }));
     }).join('');
-    applyProgressBars(grid);
+    balanceGrid(grid);
   }
 
   function trackInternshipExternalClick(intId) {
@@ -2657,6 +2722,7 @@
     const list = state.internships
       .map(job => ({ job, match: evaluateInternshipMatch(job, state.user) }))
       .filter(({ job, match }) => {
+        if (!isOpenInternship(job) && ui.internshipFilter !== 'applied') return false;
         if (ui.internshipFilter === 'matched' && !match.matched) return false;
         if (ui.internshipFilter === 'applied' && (!state.user || !state.user.appliedInternships.includes(job.id))) return false;
         if (query) {
@@ -2671,6 +2737,21 @@
         return true;
       })
       .sort((a, b) => b.match.score - a.match.score);
+
+    const hasOffers = state.internships.some(isOpenInternship);
+    const hasApplied = Boolean(state.user && state.user.appliedInternships.length);
+    toggleHidden(grid.parentElement.querySelector('.filter-bar'), !hasOffers && !hasApplied);
+    if (!hasOffers && !list.length) {
+      grid.innerHTML = buildEmptyState(
+        L('Ainda não há ofertas publicadas', 'No offers published yet'),
+        L('As ofertas de estágio e emprego vão aparecer aqui. O GIP pode ajudar-te a preparar o currículo e as entrevistas.', 'Internship and job offers will appear here. GIP can help you prepare your CV and interviews.'),
+        '<div class="flex-row flex-wrap gap-2 mt-3 empty-state-actions">' +
+          '<button type="button" class="btn btn-primary btn-sm" onclick="app.navigate(\'gip\')">' + escapeHtml(L('Falar com o GIP', 'Talk to GIP')) + '</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="app.openEmployerModal()">' + escapeHtml(L('Divulgar uma oferta', 'Post an offer')) + '</button>' +
+        '</div>'
+      );
+      return;
+    }
 
     if (!list.length) {
       grid.innerHTML =
@@ -2692,14 +2773,17 @@
               '<span class="text-muted">' + escapeHtml(job.company) + ', ' + escapeHtml(job.city) + '</span>' +
               (match.matched
                 ? '<span class="match-badge">' + escapeHtml(L('Compatível ', 'Match ')) + match.score + '%</span>'
-                : '<span class="text-muted">' + escapeHtml(job.postedAt || '') + '</span>') +
+                : '') +
             '</div>' +
             '<h3>' + escapeHtml(job.role) + '</h3>' +
             '<p>' + escapeHtml(job.description) + '</p>' +
             '<div class="meta-list">' +
-              '<span><strong>' + escapeHtml(L('Condições:', 'Compensation:')) + '</strong> ' + escapeHtml(job.stipend) + '</span>' +
-              '<span><strong>' + escapeHtml(L('Formato:', 'Format:')) + '</strong> ' + escapeHtml(job.type) + ', ' + escapeHtml(job.modality) + '</span>' +
-              '<span><strong>' + escapeHtml(L('Áreas:', 'Areas:')) + '</strong> ' + escapeHtml((job.areas || []).map(getAreaLabel).join(', ')) + '</span>' +
+              [
+                [L('Candidaturas até:', 'Apply by:'), getInternshipDeadline(job) ? formatIsoDay(getInternshipDeadline(job)) : ''],
+                [L('Condições:', 'Compensation:'), job.stipend],
+                [L('Formato:', 'Format:'), [job.type, job.modality].filter(Boolean).join(', ')],
+                [L('Áreas:', 'Areas:'), (job.areas || []).map(getAreaLabel).join(', ')]
+              ].filter(row => row[1]).map(row => '<span><strong>' + escapeHtml(row[0]) + '</strong> ' + escapeHtml(row[1]) + '</span>').join('') +
             '</div>' +
             '<div class="tag-row">' + (job.tags || []).map(t => '<span class="mini-tag">' + escapeHtml(t) + '</span>').join('') + '</div>' +
           '</div>' +
@@ -2709,6 +2793,9 @@
               return '<a class="btn btn-primary btn-sm w-full" href="' + escapeHtml(extUrl) + '" target="_blank" rel="noopener noreferrer" onclick="app.trackInternshipExternalClick(\'' + escapeHtml(job.id) + '\')">' +
                 SVG.external + '<span>' + escapeHtml(L('Candidatar no site da empresa', 'Apply on company site')) + '</span>' +
               '</a>';
+            }
+            if (!applied && !isOpenInternship(job)) {
+              return '<button type="button" class="btn btn-outline btn-sm w-full" disabled>' + escapeHtml(L('Prazo terminado', 'Deadline passed')) + '</button>';
             }
             return applied
               ? '<button type="button" class="btn btn-confirmed btn-sm w-full" disabled>' + escapeHtml(L('Candidatura registada', 'Application submitted')) + '</button>'
@@ -2866,7 +2953,7 @@
         teaserEl.innerHTML =
           '<div class="panel-card locked-gate-card public-teaser text-center">' +
             '<h3>' + escapeHtml(L('O teu Passaporte Académico START POINT', 'Your START POINT Academic Passport')) + '</h3>' +
-            '<p class="text-muted">' + escapeHtml(L('Acompanha a tua participação na 18.ª edição com acreditação digital via QR Code Universal, pontos verificados e benefícios exclusivos AAUMinho.', 'Track your participation in the 18th edition with Universal QR Code check-in, verified points and exclusive AAUMinho benefits.')) + '</p>' +
+            '<p class="text-muted">' + escapeHtml(L('Acompanha a tua participação com acreditação digital via QR Code Universal, pontos verificados e benefícios exclusivos AAUMinho.', 'Track your participation with Universal QR Code check-in, verified points and exclusive AAUMinho benefits.')) + '</p>' +
             '<ul class="teaser-features">' +
               '<li>' + escapeHtml(L('QR Code Universal pessoal para check-in em atividades e stands', 'Personal Universal QR Code for activity and booth check-in')) + '</li>' +
               '<li>' + escapeHtml(L('Pontos verificados por etapa, candidatura a estágio e presença', 'Verified points for milestones, internship applications and attendance')) + '</li>' +
@@ -2971,8 +3058,8 @@
         'em Prémios': 'in Prizes'
       };
       const venueDateMap = {
-        '20 e 21 de outubro': 'October 20 and 21',
-        '18 de novembro': 'November 18'
+        '20 e 21 de outubro de 2026': 'October 20 and 21, 2026',
+        '18 de novembro de 2026': 'November 18, 2026'
       };
       const venueNameMap = {
         'Pavilhão Desportivo de Gualtar': 'Gualtar Sports Hall'
@@ -2998,18 +3085,6 @@
         '<div class="data-row"><strong>' + escapeHtml(r.label) + '</strong><span class="text-muted">' + escapeHtml(r.value) + '</span></div>'
       ).join('');
     }
-
-    document.getElementById('engagement-schools').innerHTML = (D.engagementSchools || []).map((sc, idx) => {
-      const sName = (I18N() && I18N().getSchoolName) ? I18N().getSchoolName(sc.school) : sc.school;
-      const locale = getLang() === 'en' ? 'en-GB' : 'pt-PT';
-      return '<div class="data-row">' +
-        '<div class="flex-row gap-2">' +
-          '<span class="rank-num">' + (idx + 1) + '</span>' +
-          '<div><strong>' + escapeHtml(sName) + '</strong><div class="text-muted">' + sc.participants + ' ' + escapeHtml(L('participantes', 'participants')) + '</div></div>' +
-        '</div>' +
-        '<strong>' + Number(sc.accreditations || 0).toLocaleString(locale) + ' ' + escapeHtml(L('acreditações', 'check-ins')) + '</strong>' +
-      '</div>';
-    }).join('');
   }
 
   // ==================== EMPRESAS E FAQ ====================
@@ -3037,6 +3112,7 @@
 
     grid.innerHTML = list.map(rawC => {
       const c = LX('company', rawC, rawC.name);
+      const offers = countCompanyOffers(rawC.name);
       const logoUrl = sanitizeUrl(c.logo || '', false);
       const brandMark = logoUrl
         ? '<div class="company-logo-box">' +
@@ -3053,21 +3129,30 @@
             '</div>' +
             '<h3>' + escapeHtml(c.name) + '</h3>' +
             '<p>' + escapeHtml(c.sector) + '</p>' +
-            '<span class="text-muted">' + escapeHtml(c.city) + ', ' + c.openRoles + ' ' + escapeHtml(L('vagas', 'open roles')) + '</span>' +
+            '<span class="text-muted">' + escapeHtml(c.city) + '</span>' +
           '</div>' +
-          '<button type="button" class="btn btn-outline btn-sm mt-3" onclick="app.jumpToCompanyInternships(\'' + escapeHtml(c.name) + '\')">' + escapeHtml(L('Ver ofertas', 'View offers')) + '</button>' +
+          (offers
+            ? '<button type="button" class="btn btn-outline btn-sm mt-3" data-company="' + escapeHtml(c.name) + '" onclick="app.jumpToCompanyInternships(this.dataset.company)">' + escapeHtml(L('Ver ofertas', 'View offers')) + ' (' + offers + ')</button>'
+            : '<span class="text-muted mt-3">' + escapeHtml(L('Sem ofertas publicadas', 'No published offers')) + '</span>') +
         '</article>'
       );
     }).join('');
   }
 
   function jumpToCompanyInternships(companyName) {
-    navigate('internships');
-    const search = document.getElementById('internship-search');
-    if (search) {
-      search.value = String(companyName || '').split(' ')[0];
+    const name = String(companyName || '');
+    if (countCompanyOffers(name)) {
+      navigate('internships');
+      const search = document.getElementById('internship-search');
+      if (search) search.value = name;
       setInternshipFilter('all');
+      return;
     }
+    navigate('companies');
+    const search = document.getElementById('company-search');
+    const listed = state.companies.some(c => normalizeCompanyName(c.name) === normalizeCompanyName(name));
+    if (search) search.value = listed ? name : '';
+    setCompanyFilter('all');
   }
 
   function renderFaqs() {
@@ -3091,11 +3176,16 @@
     if (state.adminSubtab === 'checkin' && subtabId !== 'checkin') {
       stopQrScanner();
     }
+    if (state.adminSubtab !== subtabId) {
+      if (state.adminDraft.editId) clearAdminDraft();
+      if (state.magDraft.editId) clearMagDraft();
+      adminEditingId = '';
+    }
     state.adminSubtab = subtabId;
     if (subtabId === 'av' && !['video', 'podcast'].includes(state.adminDraft.type)) {
       state.adminDraft.type = 'video';
     }
-    if (subtabId === 'events' && !['activity_program', 'activity_gip', 'activity_liftoff'].includes(state.adminDraft.type)) {
+    if (subtabId === 'events' && !['activity_program', 'activity_gip', 'activity_liftoff', 'training'].includes(state.adminDraft.type)) {
       state.adminDraft.type = 'activity_program';
     }
     renderAdminView();
@@ -3141,7 +3231,9 @@
     else if (state.adminSubtab === 'magazines') renderAdminMagazines(body);
     else if (state.adminSubtab === 'av') renderAdminMediaOrEvents(body, 'av');
     else if (state.adminSubtab === 'events') renderAdminMediaOrEvents(body, 'events');
+    else if (state.adminSubtab === 'internships') renderAdminInternships(body);
     else if (state.adminSubtab === 'companies') renderAdminCompanies(body);
+    else if (state.adminSubtab === 'requests') renderAdminRequests(body);
     else renderAdminModeration(body);
   }
 
@@ -3156,7 +3248,7 @@
 
   function getCheckinTargets(type) {
     if (type === 'stand') {
-      return (D.companies || []).map(c => ({
+      return state.companies.map(c => ({
         id: 'stand-' + String(c.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         title: c.name
       }));
@@ -3339,6 +3431,10 @@
 
     const targets = getCheckinTargets(checkinTargetType);
     const chosenTarget = targets.find(t => t.id === checkinTargetId) || targets[0];
+    if (!chosenTarget && !parsed.activityId) {
+      setScanStatus('error', 'Publica primeiro uma atividade para poderes validar presenças.');
+      return;
+    }
     const targetId = parsed.activityId && checkinTargetType === 'activity' ? parsed.activityId : (chosenTarget ? chosenTarget.id : 'geral');
     const targetTitle = chosenTarget ? chosenTarget.title : targetId;
     const points = checkinTargetType === 'stand' ? 30 : 50;
@@ -3881,93 +3977,389 @@
     window.StartPointQR.exportCsv('startpoint-inscritos.csv', headers, rows);
   }
 
+  // ==================== ADMIN: UTILITARIOS DE EDICAO ====================
+  function getAdminList(collection) {
+    const map = {
+      activities: state.activities,
+      trainings: state.trainings,
+      gip_activities: state.gipActivities,
+      liftoff_activities: state.liftoffActivities,
+      media: state.media,
+      internships: state.internships,
+      companies: state.companies,
+      testimonials: state.testimonials
+    };
+    return map[collection] || [];
+  }
+
+  function upsertById(list, item) {
+    const idx = list.findIndex(x => x.id === item.id);
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], item);
+    else list.unshift(item);
+  }
+
+  function focusAdminForm(inputId) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.focus({ preventScroll: true });
+    input.scrollIntoView({ block: 'center' });
+  }
+
+  function buildAreaPicker(name, selected) {
+    return '<fieldset class="form-group admin-area-picker"><legend>Áreas de interesse (usadas para sugerir aos estudantes)</legend>' +
+      (D.interestAreas || []).map(area =>
+        '<label class="toggle-line"><input type="checkbox" name="' + name + '" value="' + escapeHtml(area.id) + '"' + ((selected || []).includes(area.id) ? ' checked' : '') +
+        (name === 'admin-area' ? ' onchange="app.toggleAdminArea(this.value, this.checked)"' : '') + '><span>' + escapeHtml(area.label) + '</span></label>'
+      ).join('') +
+    '</fieldset>';
+  }
+
+  function toggleAdminArea(areaId, checked) {
+    const rest = state.adminDraft.areas.filter(id => id !== areaId);
+    state.adminDraft.areas = checked ? rest.concat(areaId) : rest;
+  }
+
+  function cancelAdminRowEdit() {
+    adminEditingId = '';
+    renderAdminView();
+  }
+
+  function fieldValue(id) {
+    return (document.getElementById(id)?.value || '').trim();
+  }
+
+  function adminField(id, label, value, attrs) {
+    return '<div class="form-group"><label for="' + id + '">' + escapeHtml(label) + '</label>' +
+      '<input id="' + id + '" class="form-control" value="' + escapeHtml(value || '') + '" ' + (attrs || 'type="text"') + '></div>';
+  }
+
+  function adminSelect(id, label, options, value) {
+    const list = value && !options.includes(value) ? options.concat(value) : options;
+    return '<div class="form-group"><label for="' + id + '">' + escapeHtml(label) + '</label><select id="' + id + '" class="form-control">' +
+      list.map(o => '<option value="' + escapeHtml(o) + '"' + (o === value ? ' selected' : '') + '>' + escapeHtml(o) + '</option>').join('') +
+    '</select></div>';
+  }
+
+  function adminFormButtons(editing, createLabel) {
+    return '<p class="form-error is-hidden" id="adm-row-error" role="alert"></p>' +
+      '<div class="flex-row flex-wrap gap-2">' +
+        '<button type="submit" class="btn btn-primary btn-sm">' + (editing ? 'Guardar alterações' : createLabel) + '</button>' +
+        (editing ? '<button type="button" class="btn btn-outline btn-sm" onclick="app.cancelAdminRowEdit()">Cancelar edição</button>' : '') +
+      '</div>';
+  }
+
+  function adminRowButtons(editFn, removeCall, id) {
+    return '<div class="flex-row flex-wrap gap-2">' +
+      '<button type="button" class="btn btn-outline btn-sm" onclick="app.' + editFn + '(\'' + escapeHtml(id) + '\')">Editar</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" onclick="' + removeCall + '">Remover</button>' +
+    '</div>';
+  }
+
+  // ==================== ADMIN: EMPRESAS ====================
   function renderAdminCompanies(container) {
-    const list = state.companies || [];
+    const list = state.companies;
+    const c = list.find(x => x.id === adminEditingId) || {};
+    const editing = Boolean(c.id);
+    const logo = sanitizeUrl(c.logo || '', false);
+
     container.innerHTML =
       '<div class="two-col-grid">' +
         '<div class="panel-card">' +
-          '<h3>Adicionar Empresa Parceira</h3>' +
-          '<p class="text-muted mb-4">As empresas adicionadas aparecem imediatamente no diretório de Empresas.</p>' +
-          '<form id="admin-company-form" onsubmit="app.handleAdminAddCompany(event)">' +
+          '<h3>' + (editing ? 'Editar empresa' : 'Adicionar empresa parceira') + '</h3>' +
+          '<p class="text-muted mb-4">As ofertas de cada empresa são contadas a partir do separador Estágios.</p>' +
+          '<form id="admin-company-form" onsubmit="app.handleAdminSaveCompany(event)">' +
             '<div class="form-grid-2">' +
-              '<div class="form-group"><label for="adm-comp-name">Nome da empresa *</label><input type="text" id="adm-comp-name" class="form-control" placeholder="Ex.: Bosch" required></div>' +
-              '<div class="form-group"><label for="adm-comp-city">Localização *</label><select id="adm-comp-city" class="form-control"><option value="Braga">Braga</option><option value="Guimarães">Guimarães</option><option value="Braga e Guimarães">Braga e Guimarães</option></select></div>' +
+              adminField('adm-comp-name', 'Nome da empresa *', c.name, 'type="text" maxlength="150" placeholder="Ex.: Bosch" required') +
+              adminSelect('adm-comp-city', 'Localização *', ['Braga', 'Guimarães', 'Braga e Guimarães'], c.city) +
+              adminSelect('adm-comp-tier', 'Parceria', ['Gold', 'Silver', 'Bronze', 'Premium', 'Ecosystem Partner'], c.tier) +
+              adminField('adm-comp-sector', 'Setor de atividade *', c.sector, 'type="text" maxlength="150" placeholder="Ex.: Engenharia, IA e Mobilidade" required') +
             '</div>' +
-            '<div class="form-grid-2">' +
-              '<div class="form-group"><label for="adm-comp-tier">Parceria</label><select id="adm-comp-tier" class="form-control"><option value="Gold">Gold</option><option value="Silver">Silver</option><option value="Bronze">Bronze</option><option value="Premium">Premium</option><option value="Ecosystem Partner">Ecosystem Partner</option></select></div>' +
-              '<div class="form-group"><label for="adm-comp-roles">N.º de vagas</label><input type="number" id="adm-comp-roles" class="form-control" min="0" max="1000" value="1"></div>' +
-            '</div>' +
-            '<div class="form-group"><label for="adm-comp-sector">Setor de atividade *</label><input type="text" id="adm-comp-sector" class="form-control" placeholder="Ex.: Engenharia, IA e Mobilidade" required></div>' +
-            '<div class="form-group"><label for="adm-comp-logo">URL do logótipo (opcional)</label><input type="url" id="adm-comp-logo" class="form-control" placeholder="https://..."></div>' +
-            '<button type="submit" class="btn btn-primary btn-sm">Adicionar empresa</button>' +
+            adminField('adm-comp-logo', 'URL do logótipo (opcional)', /^https?:/.test(logo) ? logo : '', 'type="url" placeholder="https://..."') +
+            adminFormButtons(editing, 'Adicionar empresa') +
           '</form>' +
         '</div>' +
         '<div class="panel-card">' +
           '<h3>Empresas publicadas (' + list.length + ')</h3>' +
-          (list.length === 0
-            ? '<p class="text-muted">Sem empresas registadas.</p>'
-            : '<div class="admin-table-wrap mt-3"><table class="admin-table"><thead><tr><th>Empresa</th><th>Cidade</th><th>Parceria</th><th>Ações</th></tr></thead><tbody>' +
-              list.map(c =>
+          (list.length
+            ? '<div class="admin-table-wrap mt-3"><table class="admin-table"><thead><tr><th>Empresa</th><th>Cidade</th><th>Parceria</th><th>Ofertas</th><th>Ações</th></tr></thead><tbody>' +
+              list.map(row =>
                 '<tr>' +
-                  '<td><strong>' + escapeHtml(c.name) + '</strong></td>' +
-                  '<td>' + escapeHtml(c.city || '') + '</td>' +
-                  '<td>' + escapeHtml(c.tier || '') + '</td>' +
-                  '<td>' + (c.id ? '<button type="button" class="btn btn-outline btn-sm" onclick="app.deleteAdminCompany(\'' + escapeHtml(c.id) + '\')">Remover</button>' : '<span class="text-muted">Base</span>') + '</td>' +
+                  '<td><strong>' + escapeHtml(row.name) + '</strong></td>' +
+                  '<td>' + escapeHtml(row.city || '') + '</td>' +
+                  '<td>' + escapeHtml(row.tier || '') + '</td>' +
+                  '<td>' + countCompanyOffers(row.name) + '</td>' +
+                  '<td>' + adminRowButtons('editAdminCompany', 'app.deleteAdminCompany(\'' + escapeHtml(row.id) + '\')', row.id) + '</td>' +
                 '</tr>'
-              ).join('') +
-              '</tbody></table></div>') +
+              ).join('') + '</tbody></table></div>'
+            : '<p class="text-muted">Sem empresas registadas.</p>') +
         '</div>' +
       '</div>';
   }
 
-  async function handleAdminAddCompany(event) {
+  function editAdminCompany(id) {
+    adminEditingId = id;
+    renderAdminView();
+    focusAdminForm('adm-comp-name');
+  }
+
+  async function handleAdminSaveCompany(event) {
     event.preventDefault();
     if (!isAdmin()) return;
-    const name = (document.getElementById('adm-comp-name')?.value || '').trim();
-    const city = document.getElementById('adm-comp-city')?.value || 'Braga';
-    const tier = document.getElementById('adm-comp-tier')?.value || 'Gold';
-    const openRoles = Math.max(0, parseInt(document.getElementById('adm-comp-roles')?.value || '0', 10) || 0);
-    const sector = (document.getElementById('adm-comp-sector')?.value || '').trim();
-    const logo = (document.getElementById('adm-comp-logo')?.value || '').trim();
+    setFormError('adm-row-error', '');
+    const editId = adminEditingId;
+    const name = fieldValue('adm-comp-name');
+    const sector = fieldValue('adm-comp-sector');
     if (!name || !sector) return;
-    const badge = name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || 'EM';
+    if (state.companies.some(c => c.id !== editId && normalizeCompanyName(c.name) === normalizeCompanyName(name))) {
+      setFormError('adm-row-error', 'Já existe uma empresa com este nome. Usa "Editar" na lista.');
+      return;
+    }
     const payload = {
-      id: 'comp-' + Date.now(),
       name,
-      city,
-      tier,
+      city: fieldValue('adm-comp-city') || 'Braga',
+      tier: fieldValue('adm-comp-tier') || 'Gold',
       sector,
-      openRoles,
-      badge,
-      logo: sanitizeUrl(logo, false) || '',
+      badge: name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() || 'EM',
       active: true
     };
+    const logo = sanitizeUrl(fieldValue('adm-comp-logo'), false);
+    if (logo || !editId) payload.logo = logo;
+    const button = event.target.querySelector('button[type="submit"]');
+    button.disabled = true;
     try {
-      const saved = (FS && typeof FS.createItem === 'function')
-        ? await FS.createItem('companies', payload, state.user)
-        : payload;
-      state.companies.unshift(saved);
+      const saved = editId
+        ? await FS.updateItem('companies', editId, payload, state.user)
+        : await FS.createItem('companies', Object.assign({ id: 'comp-' + Date.now() }, payload), state.user);
+      upsertById(state.companies, saved);
+      adminEditingId = '';
       renderCompanies();
-      renderAdmin();
-      showPcToast(L('Empresas', 'Companies'), L('Empresa adicionada', 'Company added'), L(name + ' já está visível no diretório de Empresas.', name + ' is now visible in the Companies directory.'), 'success');
+      renderAdminView();
+      showPcToast('Empresas', editId ? 'Alterações guardadas' : 'Empresa adicionada', name + ' está visível no diretório de Empresas.', 'success');
     } catch (err) {
-      showPcToast(L('Erro', 'Error'), L('Não foi possível adicionar a empresa', 'Could not add company'), err && err.message ? err.message : L('Tenta novamente.', 'Please try again.'));
+      button.disabled = false;
+      setFormError('adm-row-error', err && err.message ? err.message : 'Não foi possível guardar a empresa.');
     }
   }
 
   async function deleteAdminCompany(id) {
     if (!isAdmin() || !id) return;
+    const company = state.companies.find(c => c.id === id);
+    if (!company) return;
+    if (!(await confirmAction('Remover esta empresa?', company.name + ' deixa de aparecer no diretório de Empresas.', 'Remover'))) return;
     try {
-      if (FS && typeof FS.deleteItem === 'function') {
-        await FS.deleteItem('companies', id, state.user);
-      }
+      await FS.deleteItem('companies', id, state.user);
       state.companies = state.companies.filter(c => c.id !== id);
+      if (adminEditingId === id) adminEditingId = '';
       renderCompanies();
-      renderAdmin();
-      showPcToast(L('Empresas', 'Companies'), L('Empresa removida', 'Company removed'), L('Diretório atualizado.', 'Directory updated.'));
+      renderAdminView();
+      showPcToast('Empresas', 'Empresa removida', 'Diretório atualizado.');
     } catch (err) {
-      showPcToast(L('Erro', 'Error'), L('Não foi possível remover a empresa', 'Could not remove company'), err && err.message ? err.message : L('Tenta novamente.', 'Please try again.'));
+      showPcToast('Erro', 'Não foi possível remover a empresa', err && err.message ? err.message : 'Tenta novamente.');
     }
+  }
+
+  // ==================== ADMIN: ESTAGIOS ====================
+  function renderAdminInternships(container) {
+    const list = state.internships;
+    const job = list.find(x => x.id === adminEditingId) || {};
+    const editing = Boolean(job.id);
+
+    container.innerHTML =
+      '<div class="panel-card mb-6">' +
+        '<h3>' + (editing ? 'Editar oferta' : 'Nova oferta') + '</h3>' +
+        '<p class="text-muted mb-4">Publica apenas ofertas confirmadas pela empresa. Depois do prazo, a oferta deixa de aparecer aos estudantes.</p>' +
+        '<form id="admin-internship-form" onsubmit="app.handleAdminSaveInternship(event)">' +
+          '<div class="form-grid-2">' +
+            adminField('adm-int-role', 'Função *', job.role || job.title, 'type="text" maxlength="200" required') +
+            adminField('adm-int-company', 'Empresa *', job.company, 'type="text" maxlength="150" list="adm-int-companies" required') +
+            adminField('adm-int-city', 'Cidade', job.city, 'type="text" maxlength="80" placeholder="Ex.: Braga"') +
+            adminSelect('adm-int-modality', 'Regime', ['Presencial', 'Híbrido', 'Remoto'], job.modality) +
+            adminSelect('adm-int-type', 'Tipo', ['Estágio curricular', 'Estágio de verão', 'Estágio profissional', 'Dissertação em empresa', 'Primeiro emprego'], job.type) +
+            adminField('adm-int-stipend', 'Condições (opcional)', job.stipend, 'type="text" maxlength="100" placeholder="Ex.: bolsa e subsídio de alimentação"') +
+            adminField('adm-int-deadline', 'Prazo de candidatura', getInternshipDeadline(job), 'type="date"') +
+            adminField('adm-int-url', 'Link da candidatura (opcional)', sanitizeUrl(job.applyUrl || '', false), 'type="url" placeholder="https://..."') +
+          '</div>' +
+          '<p class="text-muted mb-4">Sem link, os estudantes candidatam-se na plataforma e a candidatura aparece em "Opiniões e Admins".</p>' +
+          '<datalist id="adm-int-companies">' + state.companies.map(c => '<option value="' + escapeHtml(c.name) + '"></option>').join('') + '</datalist>' +
+          '<div class="form-group"><label for="adm-int-desc">Descrição *</label><textarea id="adm-int-desc" class="form-control" rows="4" maxlength="2000" required>' + escapeHtml(job.description || '') + '</textarea></div>' +
+          buildAreaPicker('adm-int-area', job.areas) +
+          adminFormButtons(editing, 'Publicar oferta') +
+        '</form>' +
+      '</div>' +
+      '<div class="panel-card">' +
+        '<h3>Ofertas (' + list.length + ')</h3>' +
+        (list.length
+          ? '<div class="admin-table-wrap mt-3"><table class="admin-table"><thead><tr><th>Função</th><th>Empresa</th><th>Prazo</th><th>Estado</th><th>Ações</th></tr></thead><tbody>' +
+            list.map(row => {
+              const deadline = getInternshipDeadline(row);
+              return '<tr>' +
+                '<td><strong>' + escapeHtml(row.role || row.title) + '</strong></td>' +
+                '<td>' + escapeHtml(row.company || '') + '</td>' +
+                '<td>' + escapeHtml(deadline ? formatIsoDay(deadline) : 'Sem prazo') + '</td>' +
+                '<td><span class="status-tag">' + (isOpenInternship(row) ? 'Publicada' : 'Prazo terminado') + '</span></td>' +
+                '<td>' + adminRowButtons('editAdminInternship', 'app.deleteAdminItem(\'internships\', \'' + escapeHtml(row.id) + '\')', row.id) + '</td>' +
+              '</tr>';
+            }).join('') + '</tbody></table></div>'
+          : '<p class="text-muted mt-3">Ainda sem ofertas publicadas.</p>') +
+      '</div>';
+  }
+
+  function editAdminInternship(id) {
+    adminEditingId = id;
+    renderAdminView();
+    focusAdminForm('adm-int-role');
+  }
+
+  async function handleAdminSaveInternship(event) {
+    event.preventDefault();
+    if (!isAdmin()) return;
+    setFormError('adm-row-error', '');
+    const editId = adminEditingId;
+    const current = state.internships.find(x => x.id === editId);
+    const deadline = fieldValue('adm-int-deadline');
+    const published = (current && parseIsoRange(current.postedAt) || {}).start || todayIso();
+    const rawUrl = fieldValue('adm-int-url');
+    const applyUrl = sanitizeUrl(rawUrl, false);
+    if (rawUrl && !/^https?:\/\//.test(applyUrl)) {
+      setFormError('adm-row-error', 'O link da candidatura tem de começar por https://.');
+      return;
+    }
+    if (!editId && deadline && deadline < todayIso()) {
+      setFormError('adm-row-error', 'O prazo já passou. Escolhe uma data futura.');
+      return;
+    }
+    const payload = {
+      role: fieldValue('adm-int-role'),
+      company: fieldValue('adm-int-company'),
+      city: fieldValue('adm-int-city'),
+      modality: fieldValue('adm-int-modality'),
+      type: fieldValue('adm-int-type'),
+      stipend: fieldValue('adm-int-stipend'),
+      description: fieldValue('adm-int-desc'),
+      applyUrl,
+      postedAt: deadline ? published + '/' + deadline : published,
+      areas: Array.from(document.querySelectorAll('input[name="adm-int-area"]:checked')).map(el => el.value),
+      active: true
+    };
+    if (!payload.role || !payload.company || !payload.description) return;
+    const button = event.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const saved = editId
+        ? await FS.updateItem('internships', editId, payload, state.user)
+        : await FS.createItem('internships', payload, state.user);
+      upsertById(state.internships, saved);
+      adminEditingId = '';
+      updateCountersAndNav();
+      renderInternships();
+      renderCompanies();
+      renderAdminView();
+      showPcToast('Estágios', editId ? 'Alterações guardadas' : 'Oferta publicada', payload.role + ', ' + payload.company, 'success');
+    } catch (err) {
+      button.disabled = false;
+      setFormError('adm-row-error', err && err.message ? err.message : 'Não foi possível guardar a oferta.');
+    }
+  }
+
+  // ==================== ADMIN: PEDIDOS DE EMPRESAS E PROJETOS ====================
+  const REQUEST_TYPES = { employer_inquiry: 'Empresa', startup_idea: 'Projeto' };
+  const REQUEST_STATUS = { new: 'Novo', pending: 'Em contacto', reviewed: 'Analisado', accepted: 'Aceite', archived: 'Arquivado' };
+
+  async function renderAdminRequests(container) {
+    container.innerHTML = '<div class="panel-card"><p class="text-muted">A carregar pedidos...</p></div>';
+    try {
+      const rows = await FS.getCollection('submissions');
+      requestsCache = rows.slice().sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    } catch (err) {
+      if (state.adminSubtab !== 'requests') return;
+      container.innerHTML = '<div class="panel-card"><h3>Pedidos</h3><p class="form-error" role="alert">Não foi possível carregar os pedidos. ' + escapeHtml(err && err.message ? err.message : '') + '</p></div>';
+      return;
+    }
+    if (state.adminSubtab === 'requests' && container.isConnected) paintAdminRequests(container);
+  }
+
+  function getVisibleRequests() {
+    return requestFilter === 'all' ? requestsCache : requestsCache.filter(r => r.type === requestFilter);
+  }
+
+  function paintAdminRequests(container) {
+    const box = container || document.getElementById('admin-subtab-body');
+    if (!box) return;
+    const list = getVisibleRequests();
+    const pending = requestsCache.filter(r => (r.status || 'new') === 'new').length;
+    const chip = (id, label) => '<button type="button" class="filter-chip' + (requestFilter === id ? ' active' : '') + '" aria-pressed="' + (requestFilter === id) + '" onclick="app.setRequestFilter(\'' + id + '\')">' + label + '</button>';
+    box.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="flex-between flex-wrap gap-2 mb-4">' +
+          '<div><h3>Pedidos de empresas e projetos</h3><p class="text-muted">' + requestsCache.length + ' no total, ' + pending + ' por tratar</p></div>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="app.exportRequestsCsv()"' + (list.length ? '' : ' disabled') + '>Exportar CSV</button>' +
+        '</div>' +
+        '<div class="chip-group mb-4">' + chip('all', 'Todos') + chip('employer_inquiry', 'Empresas') + chip('startup_idea', 'Projetos') + '</div>' +
+        (list.length
+          ? '<div class="request-list">' + list.map(r => {
+              const isCompany = r.type === 'employer_inquiry';
+              const status = REQUEST_STATUS[r.status] ? r.status : 'new';
+              return '<article class="request-item">' +
+                '<div>' +
+                  '<span class="meta-plain-label">' + escapeHtml(REQUEST_TYPES[r.type] || 'Pedido') + ', ' + escapeHtml(formatDatePt(r.createdAt)) + '</span>' +
+                  '<h4>' + escapeHtml((isCompany ? r.company : r.title) || 'Sem título') + '</h4>' +
+                  '<p>' + escapeHtml(isCompany ? [r.contact, r.modality].filter(Boolean).join(', ') : (r.program || '')) + '</p>' +
+                  (r.description ? '<p class="text-muted">' + escapeHtml(r.description) + '</p>' : '') +
+                  '<a href="mailto:' + escapeHtml(encodeURIComponent(r.email || '').replace('%40', '@')) + '">' + escapeHtml(r.email || '') + '</a>' +
+                '</div>' +
+                '<div class="request-actions">' +
+                  '<label class="sr-only" for="req-' + escapeHtml(r.id) + '">Estado do pedido</label>' +
+                  '<select id="req-' + escapeHtml(r.id) + '" class="form-control" onchange="app.updateRequestStatus(\'' + escapeHtml(r.id) + '\', this.value)">' +
+                    Object.keys(REQUEST_STATUS).map(k => '<option value="' + k + '"' + (k === status ? ' selected' : '') + '>' + REQUEST_STATUS[k] + '</option>').join('') +
+                  '</select>' +
+                  '<button type="button" class="btn btn-outline btn-sm" onclick="app.deleteRequest(\'' + escapeHtml(r.id) + '\')">Remover</button>' +
+                '</div>' +
+              '</article>';
+            }).join('') + '</div>'
+          : '<p class="text-muted">Sem pedidos para mostrar.</p>') +
+      '</div>';
+  }
+
+  function setRequestFilter(filter) {
+    requestFilter = filter;
+    paintAdminRequests();
+  }
+
+  async function updateRequestStatus(id, status) {
+    if (!isAdmin()) return;
+    try {
+      await FS.updateItem('submissions', id, { status }, state.user);
+      const row = requestsCache.find(r => r.id === id);
+      if (row) row.status = status;
+      showPcToast('Pedidos', 'Estado atualizado', REQUEST_STATUS[status] || '', 'success');
+    } catch (err) {
+      showPcToast('Erro', 'Não foi possível atualizar o pedido', err && err.message ? err.message : 'Tenta novamente.');
+    }
+    paintAdminRequests();
+  }
+
+  async function deleteRequest(id) {
+    if (!isAdmin()) return;
+    if (!(await confirmAction('Remover este pedido?', 'Os dados do pedido são apagados e não podem ser recuperados.', 'Remover'))) return;
+    try {
+      await FS.deleteItem('submissions', id, state.user);
+      requestsCache = requestsCache.filter(r => r.id !== id);
+      paintAdminRequests();
+    } catch (err) {
+      showPcToast('Erro', 'Não foi possível remover o pedido', err && err.message ? err.message : 'Tenta novamente.');
+    }
+  }
+
+  function exportRequestsCsv() {
+    if (!isAdmin() || !window.StartPointQR) return;
+    window.StartPointQR.exportCsv(
+      'startpoint-pedidos.csv',
+      ['Data', 'Tipo', 'Estado', 'Empresa ou projeto', 'Contacto', 'Email', 'Modalidade ou programa', 'Descrição'],
+      getVisibleRequests().map(r => [
+        formatDatePt(r.createdAt), REQUEST_TYPES[r.type] || r.type, REQUEST_STATUS[r.status] || 'Novo',
+        r.company || r.title || '', r.contact || '', r.email || '', r.modality || r.program || '', r.description || ''
+      ])
+    );
   }
 
   function renderAdminOverview(container) {
@@ -3980,14 +4372,15 @@
       { title: 'Início', count: '1 página', desc: 'Hero editorial, 2 cidades, hubs rápidos, parceiros e FAQ.', view: 'home', actionLabel: 'Ver no site' },
       { title: 'Programa', count: state.activities.length + ' atividades', desc: 'Mostras, workshops, pré-aceleração e Speed Interviews.', view: 'activities', manageTab: 'events' },
       { title: 'Formações', count: state.trainings.length + ' formações', desc: 'Formações internas e externas com inscrição direta e bilhete QR.', view: 'trainings', manageTab: 'events' },
-      { title: 'Estágios', count: state.internships.length + ' ofertas', desc: 'Bolsa de estágios com ligação direta ao site oficial das empresas.', view: 'internships', actionLabel: 'Ver no site' },
+      { title: 'Estágios', count: state.internships.length + ' ofertas', desc: 'Bolsa de estágios com ligação direta ao site oficial das empresas.', view: 'internships', manageTab: 'internships' },
       { title: 'GIP', count: state.gipActivities.length + ' atividades', desc: 'Gabinete de Inserção Profissional em verde e branco.', view: 'gip', manageTab: 'events' },
       { title: 'Liftoff', count: state.liftoffActivities.length + ' atividades', desc: 'Gabinete de Empreendedorismo em azul e branco.', view: 'liftoff', manageTab: 'events' },
       { title: 'Media Hub', count: avItems.length + ' vídeos/podcasts', desc: 'Publicações audiovisuais com player automático.', view: 'media', manageTab: 'av' },
       { title: 'Magazines', count: magazines.length + ' edições', desc: 'Aba dedicada para capa, PDF e legenda editorial.', view: 'media', manageTab: 'magazines', filterMedia: 'magazine' },
       { title: 'Opiniões', count: approvedTests + ' publicadas, ' + pendingTests + ' pendentes', desc: 'Citações verificadas e fila de moderação comunitária.', view: 'testimonials', manageTab: 'moderation' },
       { title: 'Passaporte', count: (D.milestones || []).length + ' etapas', desc: 'Etapas, distinções, benefícios e adesão por escola.', view: 'passport', actionLabel: 'Ver no site' },
-      { title: 'Empresas', count: (state.companies || D.companies || []).length + ' entidades', desc: 'Diretório de parceiros em Braga e Guimarães.', view: 'companies', manageTab: 'companies' }
+      { title: 'Empresas', count: state.companies.length + ' entidades', desc: 'Diretório de parceiros em Braga e Guimarães.', view: 'companies', manageTab: 'companies' },
+      { title: 'Pedidos', count: 'Empresas e projetos', desc: 'Formulários enviados por empresas e por equipas com projetos.', manageTab: 'requests' }
     ];
 
     container.innerHTML =
@@ -4006,7 +4399,7 @@
               '<p class="text-muted">' + escapeHtml(c.desc) + '</p>' +
             '</div>' +
             '<div class="admin-site-actions">' +
-              '<button type="button" class="btn btn-outline btn-sm" onclick="' + (c.filterMedia ? 'app.setMediaFilter(\'' + c.filterMedia + '\');' : '') + 'app.navigate(\'' + c.view + '\')">Ver no site</button>' +
+              (c.view ? '<button type="button" class="btn btn-outline btn-sm" onclick="' + (c.filterMedia ? 'app.setMediaFilter(\'' + c.filterMedia + '\');' : '') + 'app.navigate(\'' + c.view + '\')">Ver no site</button>' : '') +
               (c.manageTab ? '<button type="button" class="btn btn-primary btn-sm" onclick="app.setAdminSubtab(\'' + c.manageTab + '\')">Gerir</button>' : '') +
             '</div>' +
           '</article>'
@@ -4039,7 +4432,7 @@
       confirmHtml +
       '<div class="magazine-studio-grid mb-6">' +
         '<div class="admin-form-card">' +
-          '<h3>Nova Magazine Digital</h3>' +
+          '<h3>' + (state.magDraft.editId ? 'Editar magazine' : 'Nova Magazine Digital') + '</h3>' +
           '<p class="text-muted mb-4">Carrega a imagem de capa, o ficheiro PDF (ou link externo) e o pequeno texto que aparece debaixo da revista.</p>' +
 
           '<form id="mag-publish-form" onsubmit="app.handleMagazinePublish(event)">' +
@@ -4090,8 +4483,8 @@
             '<p class="form-error is-hidden" id="mag-publish-error" role="alert"></p>' +
 
             '<div class="flex-row flex-wrap gap-2">' +
-              '<button type="submit" class="btn btn-primary" id="mag-publish-btn">Publicar Magazine</button>' +
-              '<button type="button" class="btn btn-outline" onclick="app.resetMagDraft()">Limpar</button>' +
+              '<button type="submit" class="btn btn-primary" id="mag-publish-btn">' + (state.magDraft.editId ? 'Guardar alterações' : 'Publicar Magazine') + '</button>' +
+              '<button type="button" class="btn btn-outline" onclick="app.resetMagDraft()">' + (state.magDraft.editId ? 'Cancelar edição' : 'Limpar') + '</button>' +
             '</div>' +
           '</form>' +
         '</div>' +
@@ -4122,6 +4515,7 @@
                     '<p class="text-muted">' + escapeHtml(m.caption || m.description || '') + '</p>' +
                     '<div class="flex-row flex-wrap gap-2 mt-3">' +
                       (sanitizeUrl(m.url, true) ? '<a class="btn btn-outline btn-sm" href="' + escapeHtml(sanitizeUrl(m.url, true)) + '" target="_blank" rel="noopener">Abrir PDF</a>' : '') +
+                      '<button type="button" class="btn btn-outline btn-sm" onclick="app.editMagazine(\'' + escapeHtml(m.id) + '\')">Editar</button>' +
                       '<button type="button" class="btn btn-outline btn-sm" onclick="app.deleteAdminItem(\'media\', \'' + escapeHtml(m.id) + '\')">' + SVG.trash + '<span>Remover</span></button>' +
                     '</div>' +
                   '</div>' +
@@ -4209,8 +4603,8 @@
       title: d.title || 'Título da Magazine',
       caption: d.caption || 'O pequeno texto editorial aparece automaticamente debaixo da capa.',
       issue: d.issue,
-      date: d.date || '2026',
-      coverUrl: d.coverPreviewUrl || 'assets/images/hero-summit.jpg',
+      date: d.date,
+      coverUrl: d.coverPreviewUrl || d.existingCover || 'assets/images/hero-summit.jpg',
       url: d.pdfPreviewUrl || d.externalUrl
     }, { preview: true });
   }
@@ -4237,7 +4631,7 @@
 
     try {
       let pdfUrl = sanitizeUrl(d.externalUrl, false);
-      let coverUrl = 'assets/images/hero-summit.jpg';
+      let coverUrl = d.existingCover || 'assets/images/hero-summit.jpg';
 
       if (d.pdfFile && FS && typeof FS.uploadMediaFile === 'function') {
         const upPdf = await FS.uploadMediaFile(d.pdfFile, 'media', pct => {
@@ -4269,28 +4663,23 @@
         createdAt: new Date().toISOString()
       };
 
-      const created = await FS.createItem('media', payload, state.user);
-      const finalItem = created || Object.assign({ id: 'mag-' + Date.now() }, payload);
+      const editId = d.editId;
+      if (editId) delete payload.createdAt;
+      const finalItem = editId
+        ? await FS.updateItem('media', editId, payload, state.user)
+        : await FS.createItem('media', payload, state.user);
       if (!finalItem.cover && coverUrl) finalItem.cover = coverUrl;
       if (!finalItem.imageUrl && coverUrl) finalItem.imageUrl = coverUrl;
 
-      state.media.unshift(finalItem);
-      state.magDraft.lastPublished = finalItem;
-      state.magDraft.title = '';
-      state.magDraft.caption = '';
-      state.magDraft.issue = '';
-      state.magDraft.date = '';
-      state.magDraft.externalUrl = '';
-      state.magDraft.pdfFile = null;
-      state.magDraft.pdfPreviewUrl = '';
-      state.magDraft.coverFile = null;
-      state.magDraft.coverPreviewUrl = '';
+      upsertById(state.media, finalItem);
+      clearMagDraft();
+      state.magDraft.lastPublished = editId ? null : finalItem;
 
       renderMedia();
       renderAdminView();
 
       pushNotification({
-        title: L('Magazine publicada', 'Magazine published'),
+        title: editId ? L('Magazine atualizada', 'Magazine updated') : L('Magazine publicada', 'Magazine published'),
         body: L('"' + title + '" está agora disponível na prateleira e no Media Hub.', '"' + title + '" is now available on the shelf and in Media Hub.'),
         category: L('Magazines', 'Magazines')
       });
@@ -4302,17 +4691,33 @@
     }
   }
 
+  function clearMagDraft() {
+    Object.assign(state.magDraft, {
+      editId: '', existingCover: '', title: '', caption: '', issue: '', date: '', externalUrl: '',
+      pdfFile: null, pdfPreviewUrl: '', coverFile: null, coverPreviewUrl: '', lastPublished: null
+    });
+  }
+
   function resetMagDraft() {
-    state.magDraft.title = '';
-    state.magDraft.caption = '';
-    state.magDraft.issue = '';
-    state.magDraft.date = '';
-    state.magDraft.externalUrl = '';
-    state.magDraft.pdfFile = null;
-    state.magDraft.pdfPreviewUrl = '';
-    state.magDraft.coverFile = null;
-    state.magDraft.coverPreviewUrl = '';
+    clearMagDraft();
     renderAdminView();
+  }
+
+  function editMagazine(id) {
+    const item = state.media.find(m => m.id === id);
+    if (!item || !isAdmin()) return;
+    clearMagDraft();
+    Object.assign(state.magDraft, {
+      editId: id,
+      title: item.title || '',
+      caption: item.caption || item.description || '',
+      issue: item.issue || '',
+      date: item.date || '',
+      externalUrl: sanitizeUrl(item.url || '', false),
+      existingCover: item.imageUrl || item.coverUrl || item.cover || ''
+    });
+    renderAdminView();
+    focusAdminForm('mag-title');
   }
 
   // ==================== ABAS: VIDEOS/PODCASTS & EVENTOS ====================
@@ -4326,13 +4731,13 @@
     container.innerHTML =
       '<div class="admin-mode-tabs mb-4" id="admin-type-tabs" role="tablist">' +
         groupTypes.map(t =>
-          '<button type="button" role="tab" aria-selected="' + (t.id === state.adminDraft.type) + '" class="filter-chip' + (t.id === state.adminDraft.type ? ' active' : '') + '" data-atype="' + t.id + '" onclick="app.selectAdminType(\'' + t.id + '\')">' + escapeHtml(t.label) + '</button>'
+          '<button type="button" role="tab"' + (state.adminDraft.editId && t.id !== state.adminDraft.type ? ' disabled' : '') + ' aria-selected="' + (t.id === state.adminDraft.type) + '" class="filter-chip' + (t.id === state.adminDraft.type ? ' active' : '') + '" data-atype="' + t.id + '" onclick="app.selectAdminType(\'' + t.id + '\')">' + escapeHtml(t.label) + '</button>'
         ).join('') +
       '</div>' +
 
       '<div class="admin-studio-grid mb-6">' +
         '<div class="admin-form-card">' +
-          '<h3 id="admin-form-heading">Novo item: ' + escapeHtml(cfg.label) + '</h3>' +
+          '<h3 id="admin-form-heading">' + (state.adminDraft.editId ? 'Editar: ' : 'Novo item: ') + escapeHtml(cfg.label) + '</h3>' +
           '<p class="text-muted mb-4" id="admin-type-hint">' + escapeHtml(cfg.hint) + '</p>' +
 
           '<form id="admin-publish-form" onsubmit="app.handleAdminPublish(event)">' +
@@ -4344,18 +4749,18 @@
             '</div>' +
 
             (group === 'av'
-              ? '<div class="form-group"><label for="admin-external-url">' + escapeHtml(L('Link externo (YouTube, Vimeo, Spotify ou Google Drive)', 'External link (YouTube, Vimeo, Spotify or Google Drive)')) + '</label><input type="url" id="admin-external-url" class="form-control" placeholder="https://..." oninput="app.updateAdminDraftField(\'externalUrl\', this.value)"></div>' +
+              ? '<div class="form-group"><label for="admin-external-url">' + escapeHtml(L('Link externo (YouTube, Vimeo, Spotify ou Google Drive)', 'External link (YouTube, Vimeo, Spotify or Google Drive)')) + '</label><input type="url" id="admin-external-url" class="form-control" placeholder="https://..." value="' + escapeHtml(state.adminDraft.externalUrl) + '" oninput="app.updateAdminDraftField(\'externalUrl\', this.value)"></div>' +
                 '<label class="toggle-line mb-3"><input type="checkbox" id="admin-featured-about"><span>' + escapeHtml(L('Usar como vídeo de apresentação "Sobre a START POINT" na página inicial', 'Use as the "About START POINT" intro video on the home page')) + '</span></label>'
               : '') +
 
             '<div class="form-group">' +
               '<label for="admin-title">Título *</label>' +
-              '<input type="text" id="admin-title" class="form-control" required oninput="app.updateAdminDraftField(\'title\', this.value)">' +
+              '<input type="text" id="admin-title" class="form-control" maxlength="200" value="' + escapeHtml(state.adminDraft.title) + '" required oninput="app.updateAdminDraftField(\'title\', this.value)">' +
             '</div>' +
 
             '<div class="form-group">' +
-              '<label for="admin-caption">Pequeno texto em baixo *</label>' +
-              '<textarea id="admin-caption" class="form-control" rows="2" required oninput="app.updateAdminDraftField(\'caption\', this.value)"></textarea>' +
+              '<label for="admin-caption">' + (group === 'av' ? 'Pequeno texto em baixo *' : 'Descrição *') + '</label>' +
+              '<textarea id="admin-caption" class="form-control" rows="' + (group === 'av' ? 2 : 4) + '" maxlength="' + (group === 'av' ? 500 : 2000) + '" required oninput="app.updateAdminDraftField(\'caption\', this.value)">' + escapeHtml(state.adminDraft.caption) + '</textarea>' +
             '</div>' +
 
             '<div id="admin-dynamic-fields" class="form-grid-2"></div>' +
@@ -4372,8 +4777,8 @@
             '<div id="admin-publish-success" class="is-hidden mb-3"></div>' +
 
             '<div class="flex-row flex-wrap gap-2">' +
-              '<button type="submit" class="btn btn-primary" id="admin-publish-btn">Publicar agora</button>' +
-              '<button type="button" class="btn btn-outline" onclick="app.resetAdminDraft()">Limpar</button>' +
+              '<button type="submit" class="btn btn-primary" id="admin-publish-btn">' + (state.adminDraft.editId ? 'Guardar alterações' : 'Publicar agora') + '</button>' +
+              '<button type="button" class="btn btn-outline" onclick="app.cancelAdminEdit()">' + (state.adminDraft.editId ? 'Cancelar edição' : 'Limpar') + '</button>' +
             '</div>' +
           '</form>' +
         '</div>' +
@@ -4412,20 +4817,35 @@
         '<div class="form-group"><label for="admin-category">Categoria</label><input type="text" id="admin-category" class="form-control" placeholder="Ex.: Resumo, Carreira" value="' + escapeHtml(state.adminDraft.category) + '" oninput="app.updateAdminDraftField(\'category\', this.value)"></div>' +
         '<div class="form-group"><label for="admin-duration">Duração</label><input type="text" id="admin-duration" class="form-control" placeholder="Ex.: 04:15" value="' + escapeHtml(state.adminDraft.duration) + '" oninput="app.updateAdminDraftField(\'duration\', this.value)"></div>';
     } else {
-      const scopeHtml = t === 'training'
-        ? '<div class="form-group"><label for="admin-scope">Âmbito</label><select id="admin-scope" class="form-control" onchange="app.updateAdminDraftField(\'scope\', this.value)"><option value="Interna"' + (state.adminDraft.scope !== 'Externa' ? ' selected' : '') + '>Interna</option><option value="Externa"' + (state.adminDraft.scope === 'Externa' ? ' selected' : '') + '>Externa</option></select></div>'
-        : '';
+      const d = state.adminDraft;
+      const option = (value, label, current) => '<option value="' + escapeHtml(value) + '"' + (value === current ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+      const cities = ['Braga', 'Guimarães', 'Braga e Guimarães', 'Online', 'Braga e Online'];
+      if (d.city && !cities.includes(d.city)) cities.push(d.city);
+      const categories = PROGRAM_CATEGORIES.includes(d.category) || !d.category ? PROGRAM_CATEGORIES : PROGRAM_CATEGORIES.concat(d.category);
+      const input = (id, field, label, type, extra) =>
+        '<div class="form-group"><label for="' + id + '">' + label + '</label><input type="' + type + '" id="' + id + '" class="form-control" value="' + escapeHtml(d[field]) + '" ' + (extra || '') + ' oninput="app.updateAdminDraftField(\'' + field + '\', this.value)"></div>';
       box.innerHTML =
-        scopeHtml +
-        '<div class="form-group"><label for="admin-city">Cidade</label><select id="admin-city" class="form-control" onchange="app.updateAdminDraftField(\'city\', this.value)"><option value="Braga">Braga</option><option value="Guimarães">Guimarães</option><option value="Online">Online</option></select></div>' +
-        '<div class="form-group"><label for="admin-date">Data</label><input type="text" id="admin-date" class="form-control" placeholder="Ex.: 14 de novembro" value="' + escapeHtml(state.adminDraft.date) + '" oninput="app.updateAdminDraftField(\'date\', this.value)"></div>' +
-        '<div class="form-group"><label for="admin-time">Hora</label><input type="text" id="admin-time" class="form-control" placeholder="Ex.: 14h30" value="' + escapeHtml(state.adminDraft.time) + '" oninput="app.updateAdminDraftField(\'time\', this.value)"></div>' +
-        '<div class="form-group"><label for="admin-location">Local</label><input type="text" id="admin-location" class="form-control" placeholder="Ex.: Campus de Gualtar" value="' + escapeHtml(state.adminDraft.location) + '" oninput="app.updateAdminDraftField(\'location\', this.value)"></div>';
+        (t === 'training'
+          ? '<div class="form-group"><label for="admin-scope">Âmbito</label><select id="admin-scope" class="form-control" onchange="app.updateAdminDraftField(\'scope\', this.value)">' + option('Interna', 'Interna', d.scope) + option('Externa', 'Externa', d.scope) + '</select></div>'
+          : '') +
+        (t === 'activity_program'
+          ? '<div class="form-group"><label for="admin-category">Categoria</label><select id="admin-category" class="form-control" onchange="app.updateAdminDraftField(\'category\', this.value)">' + categories.map(c => option(c, c, d.category || 'Programa')).join('') + '</select><span class="text-muted">"Mostra Empresarial" preenche as datas da Summit na página inicial.</span></div>'
+          : '') +
+        '<div class="form-group"><label for="admin-city">Cidade</label><select id="admin-city" class="form-control" onchange="app.updateAdminDraftField(\'city\', this.value)">' + cities.map(c => option(c, c, d.city)).join('') + '</select></div>' +
+        input('admin-date-start', 'dateStart', 'Data de início', 'date') +
+        input('admin-date-end', 'dateEnd', 'Data de fim (se durar vários dias)', 'date') +
+        input('admin-date', 'date', 'Ou texto, se não houver data', 'text', 'maxlength="80" placeholder="Ex.: Mediante marcação"') +
+        input('admin-time', 'time', 'Hora', 'text', 'maxlength="80" placeholder="Ex.: 14h30 às 16h00"') +
+        input('admin-location', 'location', 'Local', 'text', 'maxlength="200" placeholder="Ex.: Campus de Gualtar"') +
+        input('admin-spots', 'spotsTotal', 'Lotação (opcional)', 'number', 'min="1" max="100000"') +
+        buildAreaPicker('admin-area', d.areas);
     }
   }
 
   function selectAdminType(typeId) {
+    if (state.adminDraft.editId) return;
     state.adminDraft.type = typeId;
+    state.adminDraft.category = '';
     state.adminDraft.file = null;
     if (state.adminDraft.filePreviewUrl && state.adminDraft.filePreviewUrl.startsWith('blob:')) {
       URL.revokeObjectURL(state.adminDraft.filePreviewUrl);
@@ -4506,26 +4926,24 @@
         caption: d.caption || 'O pequeno texto de legenda aparece aqui com a tipografia oficial.',
         category: d.category || cfg.label,
         duration: d.duration,
-        coverUrl: d.coverPreviewUrl || cfg.defaultCover,
+        coverUrl: d.coverPreviewUrl || d.existingCover || cfg.defaultCover,
         url: activeUrl,
         createdAt: new Date().toISOString()
       }, { preview: true });
     } else {
-      const cover = d.coverPreviewUrl || (d.file && d.file.type && d.file.type.startsWith('image/') ? d.filePreviewUrl : cfg.defaultCover);
+      const cover = d.coverPreviewUrl || (d.file && d.file.type && d.file.type.startsWith('image/') ? d.filePreviewUrl : (d.existingCover || cfg.defaultCover));
       box.innerHTML = buildActivityCard({
         id: 'preview-act',
         title: d.title || 'Título da atividade',
         description: d.caption || 'A descrição breve da sessão aparece automaticamente no cartão final.',
         category: cfg.id === 'activity_gip' ? 'GIP' : cfg.id === 'activity_liftoff' ? 'Liftoff' : (d.category || 'Programa'),
         city: d.city || 'Braga',
-        date: d.date || 'Data a definir',
+        date: buildIsoRange(d.dateStart, d.dateEnd) || d.date || 'Data a confirmar',
         time: d.time || '',
         location: d.location || 'Universidade do Minho',
         image: cover,
-        spotsTotal: 60,
-        spotsTaken: 0
+        spotsTotal: d.spotsTotal
       }, { preview: true });
-      applyProgressBars(box);
     }
   }
 
@@ -4546,6 +4964,12 @@
       return;
     }
 
+    if (cfg.collection !== 'media' && d.dateEnd && (!d.dateStart || d.dateEnd < d.dateStart)) {
+      setFormError('admin-publish-error', 'A data de fim tem de ser igual ou posterior à data de início.');
+      return;
+    }
+    const editId = d.editId;
+
     const btn = document.getElementById('admin-publish-btn');
     const progWrap = document.getElementById('admin-progress-wrap');
     const progFill = document.getElementById('admin-progress-fill');
@@ -4555,7 +4979,7 @@
 
     try {
       let mediaUrl = sanitizeUrl(d.externalUrl, false);
-      let coverUrl = cfg.defaultCover;
+      let coverUrl = d.existingCover || cfg.defaultCover;
 
       if (d.file && FS && typeof FS.uploadMediaFile === 'function') {
         const up = await FS.uploadMediaFile(d.file, cfg.collection === 'media' ? 'media' : 'covers', pct => {
@@ -4584,7 +5008,7 @@
           description: caption,
           category: d.category || cfg.label,
           duration: d.duration || '',
-          url: mediaUrl,
+          url: mediaUrl || d.existingUrl,
           cover: coverUrl,
           coverUrl,
           imageUrl: coverUrl,
@@ -4592,14 +5016,7 @@
           isPlaceholderMedia: false,
           createdAt: new Date().toISOString()
         };
-        if (featuredAbout && mediaUrl) {
-          try {
-            localStorage.setItem('startpoint_about_video_v15', JSON.stringify({ title, caption, url: mediaUrl }));
-          } catch (e) {
-            // Ignora restricoes
-          }
-          state.media.forEach(m => { if (m.type === 'video') m.featuredAbout = false; });
-        }
+        if (featuredAbout) state.media.forEach(m => { if (m.type === 'video') m.featuredAbout = false; });
       } else {
         payload = {
           title,
@@ -4608,27 +5025,26 @@
           category: cfg.id === 'activity_gip' ? 'GIP' : cfg.id === 'activity_liftoff' ? 'Liftoff' : cfg.id === 'training' ? 'Formação' : (d.category || 'Programa'),
           scope: cfg.id === 'training' ? (d.scope === 'Externa' ? 'Externa' : 'Interna') : '',
           city: d.city || 'Braga',
-          date: d.date || 'Data a confirmar',
+          date: buildIsoRange(d.dateStart, d.dateEnd) || (d.date || '').trim() || 'Data a confirmar',
           time: d.time || '',
           location: d.location || 'Universidade do Minho',
           image: coverUrl,
           imageUrl: coverUrl,
           highlight: cfg.id === 'activity_gip' ? 'Sessão GIP AAUMinho' : cfg.id === 'activity_liftoff' ? 'Iniciativa Liftoff AAUMinho' : cfg.id === 'training' ? 'Formação ' + (d.scope === 'Externa' ? 'Externa' : 'Interna') + ' AAUMinho' : 'Programa oficial START POINT',
-          spotsTotal: 60,
-          spotsTaken: 0,
-          areas: ['empreendedorismo', 'gestao-estrategia'],
+          spotsTotal: Math.max(0, parseInt(d.spotsTotal, 10) || 0),
+          areas: d.areas.slice(),
           createdAt: new Date().toISOString()
         };
       }
 
-      const created = await FS.createItem(cfg.collection, payload, state.user);
-      const finalItem = created || Object.assign({ id: cfg.collection + '-' + Date.now() }, payload);
-
-      if (cfg.collection === 'media') state.media.unshift(finalItem);
-      if (cfg.collection === 'activities') state.activities.unshift(finalItem);
-      if (cfg.collection === 'trainings') state.trainings.unshift(finalItem);
-      if (cfg.collection === 'gip_activities') state.gipActivities.unshift(finalItem);
-      if (cfg.collection === 'liftoff_activities') state.liftoffActivities.unshift(finalItem);
+      if (editId) {
+        delete payload.createdAt;
+        if (cfg.collection !== 'media') delete payload.highlight;
+      }
+      const finalItem = editId
+        ? await FS.updateItem(cfg.collection, editId, payload, state.user)
+        : await FS.createItem(cfg.collection, payload, state.user);
+      upsertById(getAdminList(cfg.collection), finalItem);
 
       updateCountersAndNav();
       renderHomeFeaturedActivities();
@@ -4641,18 +5057,19 @@
 
       if (successBox) {
         successBox.innerHTML =
-          '<div class="status-tag">Publicado em ' + escapeHtml(cfg.label) + '. ' +
+          '<div class="status-tag">' + (editId ? 'Alterações guardadas em ' : 'Publicado em ') + escapeHtml(cfg.label) + '. ' +
           '<button type="button" class="topbar-link" onclick="app.navigate(\'' + cfg.targetView + '\')">Ver publicação</button></div>';
         toggleHidden(successBox, false);
       }
 
       pushNotification({
-        title: L('Conteúdo publicado', 'Content published'),
+        title: editId ? L('Alterações guardadas', 'Changes saved') : L('Conteúdo publicado', 'Content published'),
         body: L('"' + title + '" está agora disponível em ' + cfg.label + '.', '"' + title + '" is now available in ' + cfg.label + '.'),
         category: L('Estúdio Admin', 'Admin Studio')
       });
 
       resetAdminDraft(true);
+      if (editId) setAdminFormMode();
     } catch (err) {
       setFormError('admin-publish-error', err && err.message ? err.message : 'Não foi possível publicar o conteúdo.');
     } finally {
@@ -4661,19 +5078,63 @@
     }
   }
 
+  function clearAdminDraft() {
+    Object.assign(state.adminDraft, {
+      editId: '', existingUrl: '', existingCover: '', title: '', caption: '', category: '',
+      city: 'Braga', scope: 'Interna', dateStart: '', dateEnd: '', date: '', time: '', location: '',
+      spotsTotal: '', areas: [], duration: '', externalUrl: '',
+      file: null, filePreviewUrl: '', coverFile: null, coverPreviewUrl: ''
+    });
+  }
+
+  function cancelAdminEdit() {
+    clearAdminDraft();
+    renderAdminView();
+  }
+
+  // Volta ao modo "novo item" sem apagar a mensagem de sucesso.
+  function setAdminFormMode() {
+    const cfg = getAdminTypeConfig(state.adminDraft.type);
+    const heading = document.getElementById('admin-form-heading');
+    if (heading) heading.textContent = 'Novo item: ' + cfg.label;
+    const btn = document.getElementById('admin-publish-btn');
+    if (btn) btn.textContent = 'Publicar agora';
+    if (btn && btn.nextElementSibling) btn.nextElementSibling.textContent = 'Limpar';
+    document.querySelectorAll('#admin-type-tabs .filter-chip').forEach(chip => { chip.disabled = false; });
+  }
+
+  function editAdminItem(collection, itemId) {
+    const item = getAdminList(collection).find(x => x.id === itemId);
+    if (!item || !isAdmin()) return;
+    const isMedia = collection === 'media';
+    const range = isMedia ? null : parseIsoRange(item.date);
+    clearAdminDraft();
+    Object.assign(state.adminDraft, {
+      editId: itemId,
+      type: isMedia ? item.type : ADMIN_TYPES.find(a => a.collection === collection).id,
+      title: item.title || '',
+      caption: item.caption || item.description || '',
+      category: item.category || '',
+      city: item.city || 'Braga',
+      scope: item.scope === 'Externa' ? 'Externa' : 'Interna',
+      dateStart: range ? range.start : '',
+      dateEnd: range && range.end !== range.start ? range.end : '',
+      date: range || isMedia || item.date === 'Data a confirmar' ? '' : (item.date || ''),
+      time: item.time || '',
+      location: item.location || '',
+      spotsTotal: item.spotsTotal ? String(item.spotsTotal) : '',
+      areas: (item.areas || []).slice(),
+      duration: item.duration || '',
+      externalUrl: isMedia ? sanitizeUrl(item.url || '', false) : '',
+      existingUrl: isMedia ? (item.url || '') : '',
+      existingCover: item.imageUrl || item.image || item.coverUrl || item.cover || ''
+    });
+    renderAdminView();
+    focusAdminForm('admin-title');
+  }
+
   function resetAdminDraft(keepSuccess) {
-    state.adminDraft.title = '';
-    state.adminDraft.caption = '';
-    state.adminDraft.category = '';
-    state.adminDraft.date = '';
-    state.adminDraft.time = '';
-    state.adminDraft.location = '';
-    state.adminDraft.duration = '';
-    state.adminDraft.externalUrl = '';
-    state.adminDraft.file = null;
-    state.adminDraft.filePreviewUrl = '';
-    state.adminDraft.coverFile = null;
-    state.adminDraft.coverPreviewUrl = '';
+    clearAdminDraft();
     const form = document.getElementById('admin-publish-form');
     if (form) form.reset();
     if (!keepSuccess) toggleHidden(document.getElementById('admin-publish-success'), true);
@@ -4695,6 +5156,10 @@
         .concat(state.gipActivities.map(a => ({ id: a.id, collection: 'gip_activities', target: 'gip', typeLabel: 'GIP', title: a.title })))
         .concat(state.liftoffActivities.map(a => ({ id: a.id, collection: 'liftoff_activities', target: 'liftoff', typeLabel: 'Liftoff', title: a.title })));
     }
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-muted">Ainda sem itens publicados.</td></tr>';
+      return;
+    }
     tbody.innerHTML = rows.map(r =>
       '<tr>' +
         '<td><span class="status-tag">' + escapeHtml(r.typeLabel) + '</span></td>' +
@@ -4702,6 +5167,7 @@
         '<td>' + escapeHtml(r.target) + '</td>' +
         '<td><div class="flex-row gap-2">' +
           '<button type="button" class="btn btn-outline btn-sm" onclick="app.navigate(\'' + r.target + '\')">' + SVG.eye + '<span>Ver</span></button>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="app.editAdminItem(\'' + r.collection + '\', \'' + escapeHtml(r.id) + '\')">Editar</button>' +
           '<button type="button" class="btn btn-outline btn-sm" onclick="app.deleteAdminItem(\'' + r.collection + '\', \'' + escapeHtml(r.id) + '\')">' + SVG.trash + '<span>Remover</span></button>' +
         '</div></td>' +
       '</tr>'
@@ -4765,6 +5231,12 @@
 
   async function deleteAdminItem(collection, itemId) {
     if (!isAdmin()) return;
+    const target = getAdminList(collection).find(x => x.id === itemId);
+    const label = target ? (target.title || target.role || target.quote || '') : '';
+    if (!(await confirmAction('Remover este item?', (label ? '"' + label + '" deixa' : 'O item deixa') + ' de aparecer no site. Esta ação não pode ser anulada.', 'Remover'))) return;
+    if (state.adminDraft.editId === itemId) clearAdminDraft();
+    if (state.magDraft.editId === itemId) clearMagDraft();
+    if (adminEditingId === itemId) adminEditingId = '';
     try {
       await FS.deleteItem(collection, itemId, state.user);
       if (collection === 'media') state.media = state.media.filter(x => x.id !== itemId);
@@ -4773,6 +5245,7 @@
       if (collection === 'gip_activities') state.gipActivities = state.gipActivities.filter(x => x.id !== itemId);
       if (collection === 'liftoff_activities') state.liftoffActivities = state.liftoffActivities.filter(x => x.id !== itemId);
       if (collection === 'testimonials') state.testimonials = state.testimonials.filter(x => x.id !== itemId);
+      if (collection === 'internships') state.internships = state.internships.filter(x => x.id !== itemId);
 
       updateCountersAndNav();
       renderHomeFeaturedActivities();
@@ -4781,6 +5254,8 @@
       renderGip();
       renderLiftoff();
       renderMedia();
+      renderInternships();
+      renderCompanies();
       renderTestimonials();
       if (ui.currentView === 'admin') renderAdminView();
       showPcToast(L('Estúdio Admin', 'Admin Studio'), L('Item removido', 'Item removed'), L('A alteração já está refletida na plataforma.', 'The change is already live on the platform.'));
@@ -4911,9 +5386,35 @@
         '<div class="form-group"><label for="idea-program">' + escapeHtml(L('Programa', 'Program')) + '</label><select id="idea-program" class="form-control"><option value="Startup Point x Startup Braga">Startup Point x Startup Braga</option><option value="Setup Your Idea x Setup Guimarães">Setup Your Idea x Setup Guimarães</option><option value="Liftoff Working Ideas">Liftoff Working Ideas</option></select></div>' +
         '<div class="form-group"><label for="idea-email">' + escapeHtml(L('Email de contacto *', 'Contact email *')) + '</label><input type="email" id="idea-email" class="form-control" value="' + escapeHtml(state.user ? state.user.email : '') + '" placeholder="a104582@alunos.uminho.pt" required></div>' +
         '<div class="form-group"><label for="idea-desc">' + escapeHtml(L('Resumo da proposta *', 'Proposal summary *')) + '</label><textarea id="idea-desc" class="form-control" rows="3" minlength="10" placeholder="' + escapeHtml(L('Problema, solução e perfil de equipa pretendido', 'Problem, solution and desired team profile')) + '" required></textarea></div>' +
+        '<p class="form-error is-hidden" id="modal-form-error" role="alert"></p>' +
         '<div class="flex-row gap-2"><button type="submit" class="btn btn-primary w-full">' + escapeHtml(L('Submeter proposta', 'Submit proposal')) + '</button><button type="button" class="btn btn-outline" onclick="app.closeModal()">' + escapeHtml(L('Cancelar', 'Cancel')) + '</button></div>' +
       '</form>';
     document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  // Grava um formulario publico. So devolve true depois de o pedido ficar mesmo guardado.
+  async function savePublicForm(form, payload) {
+    const button = form.querySelector('button[type="submit"]');
+    setFormError('modal-form-error', '');
+    button.disabled = true;
+    try {
+      if (!FS || typeof FS.submitForm !== 'function') throw new Error('unavailable');
+      if (navigator.onLine === false) throw new Error('offline');
+      let timer = 0;
+      await Promise.race([
+        FS.submitForm('submissions', payload),
+        new Promise((_resolve, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 15000); })
+      ]).finally(() => clearTimeout(timer));
+      return true;
+    } catch (_err) {
+      setFormError('modal-form-error', L(
+        'Não foi possível confirmar o envio. Verifica a ligação e tenta de novo, ou escreve para startpoint@aaum.pt.',
+        'We could not confirm your submission. Check your connection and try again, or email startpoint@aaum.pt.'
+      ));
+      return false;
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function submitStartupIdea(event) {
@@ -4922,15 +5423,9 @@
     const program = document.getElementById('idea-program').value;
     const email = (document.getElementById('idea-email').value || '').trim();
     const description = (document.getElementById('idea-desc').value || '').trim();
-    closeModal();
 
-    if (FS && typeof FS.submitForm === 'function') {
-      try {
-        await FS.submitForm('submissions', { type: 'startup_idea', title, program, description, email });
-      } catch (e) {
-        // Continua notificacao
-      }
-    }
+    if (!(await savePublicForm(event.target, { type: 'startup_idea', title, program, description, email }))) return;
+    closeModal();
 
     if (state.user) {
       completeMilestone('m-venture');
@@ -4980,6 +5475,7 @@
           '<div class="form-group"><label for="emp-email">' + escapeHtml(L('Email corporativo *', 'Corporate email *')) + '</label><input type="email" id="emp-email" class="form-control" required></div>' +
           '<div class="form-group"><label for="emp-mode">' + escapeHtml(L('Modalidade', 'Package')) + '</label><select id="emp-mode" class="form-control"><option value="Braga, Guimarães e Bolsa de Estágios">' + escapeHtml(L('Braga, Guimarães e Bolsa de Estágios', 'Braga, Guimarães & Internships Board')) + '</option><option value="Mostra Braga (Gualtar)">' + escapeHtml(L('Mostra Braga (Gualtar)', 'Braga Career Fair (Gualtar)')) + '</option><option value="Mostra Guimarães (Multiusos)">' + escapeHtml(L('Mostra Guimarães (Multiusos)', 'Guimarães Career Fair (Multiusos)')) + '</option><option value="Bolsa de Estágios">' + escapeHtml(L('Bolsa de Estágios', 'Internships Board')) + '</option></select></div>' +
         '</div>' +
+        '<p class="form-error is-hidden" id="modal-form-error" role="alert"></p>' +
         '<div class="flex-row gap-2"><button type="submit" class="btn btn-primary w-full">' + escapeHtml(L('Enviar formulário', 'Submit form')) + '</button><button type="button" class="btn btn-outline" onclick="app.closeModal()">' + escapeHtml(L('Fechar', 'Close')) + '</button></div>' +
       '</form>';
     document.getElementById('modal-overlay').classList.add('open');
@@ -4991,15 +5487,9 @@
     const contact = (document.getElementById('emp-contact').value || '').trim();
     const email = (document.getElementById('emp-email').value || '').trim();
     const mode = document.getElementById('emp-mode').value;
-    closeModal();
 
-    if (FS && typeof FS.submitForm === 'function') {
-      try {
-        await FS.submitForm('submissions', { type: 'employer_inquiry', company, contact, email, modality: mode });
-      } catch (e) {
-        // Continua notificacao
-      }
-    }
+    if (!(await savePublicForm(event.target, { type: 'employer_inquiry', company, contact, email, modality: mode }))) return;
+    closeModal();
     queueTransactionalEmail({
       to: email,
       type: 'employer_inquiry',
@@ -5014,6 +5504,7 @@
   }
 
   function closeModal() {
+    settleConfirm(false);
     document.getElementById('modal-overlay')?.classList.remove('open');
   }
 
@@ -5033,12 +5524,15 @@
       toggleHidden(nBadge, unreadNotifs === 0);
     }
 
-    const actCount = document.getElementById('nav-activities-count');
-    if (actCount) actCount.textContent = String(state.activities.length);
-    const trnCount = document.getElementById('nav-trainings-count');
-    if (trnCount) trnCount.textContent = String(state.trainings.length);
-    const intCount = document.getElementById('nav-internships-count');
-    if (intCount) intCount.textContent = String(state.internships.length);
+    const setNavCount = (id, total) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = String(total);
+      toggleHidden(el, total === 0);
+    };
+    setNavCount('nav-activities-count', state.activities.filter(a => !isPastActivity(a)).length);
+    setNavCount('nav-trainings-count', state.trainings.filter(a => !isPastActivity(a)).length);
+    setNavCount('nav-internships-count', state.internships.filter(isOpenInternship).length);
 
     const adminFlag = isAdmin();
     const isLoggedIn = Boolean(state.user);
@@ -5177,13 +5671,11 @@
     setTrainingFilter,
     renderTrainings,
     trackInternshipExternalClick,
-    quickEnrollFromHero,
     enrollActivity,
     cancelActivity,
     setInternshipFilter,
     renderInternships,
     applyInternship,
-    simulateNewInternshipPublished,
     setMediaFilter,
     renderMedia,
     submitTestimonialForm,
@@ -5200,8 +5692,20 @@
     claimPrivilege,
     setCompanyFilter,
     renderCompanies,
-    handleAdminAddCompany,
+    handleAdminSaveCompany,
+    editAdminCompany,
     deleteAdminCompany,
+    handleAdminSaveInternship,
+    editAdminInternship,
+    cancelAdminRowEdit,
+    toggleAdminArea,
+    setRequestFilter,
+    updateRequestStatus,
+    deleteRequest,
+    exportRequestsCsv,
+    editAdminItem,
+    cancelAdminEdit,
+    editMagazine,
     jumpToCompanyInternships,
     setAdminSubtab,
     setCheckinTargetType,
@@ -5232,7 +5736,8 @@
     submitStartupIdea,
     openEmployerModal,
     submitEmployerForm,
-    closeModal
+    closeModal,
+    settleConfirm
   };
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -30,6 +30,7 @@ Os tokens vivem em [styles/tokens.css](styles/tokens.css), com regras de base em
 - **Empresas**: listagem de entidades parceiras com pesquisa, filtros, ligação direta a vagas e formulário para novas empresas.
 - **Login / Registo**: criação de conta académica, início de sessão, gestão de interesses, preferências de notificação, bilhetes QR e encerramento de sessão (`Terminar sessão`).
 - **Admin Studio**: separador visível apenas para administradores (RBAC). Permite publicar vídeos, podcasts, magazines e atividades (Programa, GIP e Liftoff) com carregamento drag-and-drop ou URL externo, pré-visualização automática do cartão editorial, tabela de gestão e fila de moderação de Opiniões.
+- **Estúdio Admin, gestão**: separadores Estágios, Empresas e Pedidos (formulários de empresas e projetos), com criar, editar e remover (com confirmação). As datas guardam-se em ISO no campo `date` (`AAAA-MM-DD` ou `AAAA-MM-DD/AAAA-MM-DD`) e as inscrições fecham quando a data passa; o prazo de um estágio fica em `postedAt` (`publicação/prazo`). Uma atividade futura da categoria "Mostra Empresarial" preenche as datas da Summit na página inicial. O conteúdo base de `js/data.js` (GIP, Liftoff, empresas) junta-se ao da base de dados: um documento com o mesmo id substitui-o e `active: false` oculta-o.
 
 ## Contas de demonstração (modo local)
 
@@ -57,25 +58,15 @@ Depois abre `http://localhost:8090` no navegador.
 
 A camada de serviços em `js/firebase-service.js` ativa automaticamente o Firebase v11 (Authentication, Cloud Firestore e Cloud Storage) assim que `js/firebase-config.js` contém credenciais válidas e a página corre em `http://` ou `https://`.
 
-O guia completo passo a passo (criação do projeto Firebase, ativação de Email/Password e Google Sign-In, criação do documento `/admins/{uid}`, índices, regras de Firestore e Storage, e publicação das regras com `firebase deploy`) está disponível em [docs/FIREBASE-VERCEL-SETUP.md](docs/FIREBASE-VERCEL-SETUP.md).
+O guia completo passo a passo (criação do projeto Firebase, ativação de Email/Password e Google Sign-In, criação do documento `/admins/{uid}`, índices, regras de Firestore e Storage, e publicação das regras com `firebase deploy`) está disponível em [docs/FIREBASE-CLOUDFLARE-SETUP.md](docs/FIREBASE-CLOUDFLARE-SETUP.md).
 
-## Publicação na Vercel
+## Publicação no Cloudflare
 
-O ficheiro [vercel.json](vercel.json) já está configurado para publicação estática direta na Vercel:
+O site corre no Cloudflare Workers, configurado em [wrangler.jsonc](wrangler.jsonc), [.assetsignore](.assetsignore) (o que é publicado), [_headers](_headers) (segurança e cache) e [cloudflare/worker.mjs](cloudflare/worker.mjs) (envio de emails).
 
-- `cleanUrls: true` e `trailingSlash: false` para URLs limpas.
-- Reescritas explícitas de `/termos` para [termos.html](termos.html) e de `/privacidade` para [privacidade.html](privacidade.html).
-- Cabeçalhos de segurança HTTP (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` e `Content-Security-Policy` compatível com Google Fonts, Firebase, embeds YouTube/Vimeo/Spotify e pré-visualizações `blob:`/`data:`).
-- Cabeçalhos de cache otimizados para `/assets/*`, `/styles/*` e `/js/*`.
+Para publicar: `npx wrangler login` (só na primeira vez) e `npx wrangler deploy`. O guia completo está em [docs/FIREBASE-CLOUDFLARE-SETUP.md](docs/FIREBASE-CLOUDFLARE-SETUP.md).
 
-Passos rápidos para publicar:
-
-1. Envia o repositório para GitHub, GitLab ou Bitbucket (ou utiliza o comando `vercel` na raiz do projeto).
-2. Na Vercel, importa o repositório sem comando de build (projeto estático na raiz `.`).
-3. Após o deploy, confirma que as rotas abaixo respondem corretamente:
-   - `/` (`index.html`)
-   - `/termos` (`termos.html`)
-   - `/privacidade` (`privacidade.html`)
+Por agora o site continua publicado na Vercel, com a configuração em [vercel.json](vercel.json). Ao mudar para o Cloudflare, atualiza o fornecedor de alojamento em `privacidade.html` e `termos.html`.
 
 ## Documentação legal e RGPD
 

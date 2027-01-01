@@ -15,7 +15,7 @@ rules_version = '2';
 // PII: Contains email, name, age, and studentNumber (strictly owner/admin only)
 // Required Fields:
 //   - name: string (2..120 chars) - Student full name
-//   - age: int (18..100) - Student age
+//   - age: int (17..100) - Student age
 //   - studentNumber: string (2..30 chars) - Institutional student number
 //   - email: string (valid email, 5..160 chars, immutable on update) - Email address
 //   - course: string (2..120 chars) - Academic course
@@ -448,7 +448,7 @@ service cloud.firestore {
              hasRequiredFields(data, required) &&
              (!('uid' in data) || (data.uid is string && data.uid == docUid)) &&
              isValidString(data.name, 2, 120) &&
-             (data.age is int && data.age >= 18 && data.age <= 100) &&
+             (data.age is int && data.age >= 17 && data.age <= 100) &&
              isValidString(data.studentNumber, 2, 30) &&
              isValidEmail(data.email) &&
              isValidString(data.course, 2, 120) &&

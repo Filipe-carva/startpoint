@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#362b70">
   <meta name="description" content="START POINT 2.0 da AAUMinho: feira e plataforma de emprego, empreendedorismo, formação, GIP, Liftoff e bolsa de estágios para a comunidade da Universidade do Minho em Braga e Guimarães.">
   <link rel="canonical" href="https://startpoint.pt/">
   <meta property="og:type" content="website">
@@ -19,36 +20,11 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Event",
-        "name": "START POINT Summit Braga",
-        "startDate": "2026-10-20T10:00:00+01:00",
-        "endDate": "2026-10-21T18:00:00+01:00",
-        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-        "eventStatus": "https://schema.org/EventScheduled",
-        "location": {
-          "@type": "Place",
-          "name": "Pavilhão Desportivo de Gualtar",
-          "address": { "@type": "PostalAddress", "addressLocality": "Braga", "addressCountry": "PT" }
-        },
-        "organizer": { "@type": "Organization", "name": "AAUMinho", "url": "https://startpoint.pt/" }
-      },
-      {
-        "@type": "Event",
-        "name": "START POINT Summit Guimarães",
-        "startDate": "2026-11-18T10:00:00+00:00",
-        "endDate": "2026-11-18T18:00:00+00:00",
-        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-        "eventStatus": "https://schema.org/EventScheduled",
-        "location": {
-          "@type": "Place",
-          "name": "Multiusos de Guimarães",
-          "address": { "@type": "PostalAddress", "addressLocality": "Guimarães", "addressCountry": "PT" }
-        },
-        "organizer": { "@type": "Organization", "name": "AAUMinho", "url": "https://startpoint.pt/" }
-      }
-    ]
+    "@type": "Organization",
+    "name": "START POINT",
+    "url": "https://startpoint.pt/",
+    "logo": "https://startpoint.pt/assets/images/logo-startpoint.png",
+    "parentOrganization": { "@type": "Organization", "name": "AAUMinho", "url": "https://www.aauminho.pt/" }
   }
   </script>
   <title>START POINT | AAUMinho: Emprego, Empreendedorismo e Formação</title>
@@ -196,7 +172,7 @@
             <button type="button" class="btn btn-primary" id="hero-primary-cta" data-i18n="hero.cta.primary" onclick="app.handleHeroPrimaryCta()">Junta-te a nós</button>
             <button type="button" class="btn btn-outline" data-i18n="hero.cta.secondary" onclick="app.navigate('internships')">Explorar estágios</button>
           </div>
-          <p class="hero-dates-line" data-i18n="hero.dates">Braga 20 e 21 out | Guimarães 18 nov</p>
+          <p class="hero-dates-line" id="hero-dates-line">Próxima Summit: datas por anunciar</p>
         </div>
       </div>
 
@@ -205,7 +181,7 @@
         <div class="container about-junitec">
           <div class="about-media-box">
             <img src="assets/images/hero-summit.jpg" alt="Pavilhão Desportivo de Gualtar durante a feira START POINT Summit com estudantes e stands empresariais" data-i18n-alt="home.about.heroAlt" fetchpriority="high" width="1200" height="675">
-            <button type="button" class="about-play-btn" aria-label="Ver vídeo de apresentação START POINT" data-i18n-aria-label="home.about.playAria" onclick="app.openAboutVideoModal()">
+            <button type="button" class="about-play-btn" id="about-play-btn" hidden aria-label="Ver vídeo de apresentação START POINT" data-i18n-aria-label="home.about.playAria" onclick="app.openAboutVideoModal()">
               <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" /></svg>
             </button>
           </div>
@@ -218,6 +194,7 @@
             <p class="section-subtitle" data-i18n="home.about.desc">
               Ligamos estudantes e diplomados da Universidade do Minho a empresas de referência, programas de pré-aceleração e apoio profissional através do GIP e do Liftoff.
             </p>
+            <p class="text-muted" data-i18n="home.about.metricsTitle">Números da 18.ª edição</p>
             <div class="about-metrics-row" aria-label="Indicadores da 18.ª edição" data-i18n-aria-label="home.about.metricsAria">
               <div class="about-metric">
                 <strong>+10</strong>
@@ -265,21 +242,21 @@
             <article class="bento-featured">
               <div>
                 <h2>START POINT Summit</h2>
-                <p data-i18n="home.bento.summitDesc">Duas cidades, três dias de contacto direto entre estudantes e equipas de recrutamento na Universidade do Minho.</p>
+                <p data-i18n="home.bento.summitDesc">Contacto direto entre estudantes e equipas de recrutamento, em Braga e em Guimarães.</p>
                 <div class="bento-cities-list">
                   <div class="bento-city-item">
                     <strong>Braga</strong>
-                    <span data-i18n="home.bento.bragaDates">20 e 21 de outubro, Pavilhão Desportivo de Gualtar</span>
+                    <span id="summit-date-braga">Data por anunciar</span>
                   </div>
                   <div class="bento-city-item">
                     <strong>Guimarães</strong>
-                    <span data-i18n="home.bento.guiDates">18 de novembro, Multiusos de Guimarães</span>
+                    <span id="summit-date-guimaraes">Data por anunciar</span>
                   </div>
                 </div>
               </div>
               <div class="flex-row flex-wrap gap-2 mt-4">
-                <button type="button" class="btn btn-primary btn-sm" data-i18n="home.bento.btnBraga" onclick="app.quickEnrollFromHero('act-mostra-braga')">Acreditar Braga</button>
-                <button type="button" class="btn btn-outline btn-sm" data-i18n="home.bento.btnGui" onclick="app.quickEnrollFromHero('act-mostra-guimaraes')">Acreditar Guimarães</button>
+                <button type="button" class="btn btn-primary btn-sm" data-i18n="home.bento.btnProgram" onclick="app.navigate('activities')">Ver programa</button>
+                <button type="button" class="btn btn-outline btn-sm" data-i18n="home.bento.btnCompany" onclick="app.openEmployerModal()">Participar como empresa</button>
               </div>
             </article>
 
@@ -336,8 +313,8 @@
         </div>
       </div>
 
-      <!-- Programa em Destaque (estilo Notícias) -->
-      <div class="section reveal-item">
+      <!-- Programa em Destaque (estilo Notícias): só aparece quando há atividades por realizar -->
+      <div class="section reveal-item" id="home-featured-section" hidden>
         <div class="container">
           <div class="section-header">
             <div>
@@ -389,7 +366,7 @@
         <div class="container section-lead-row">
           <div>
             <h2 data-i18n="activities.title">Programa e Atividades</h2>
-            <p data-i18n="activities.subtitle">Consulta a programação completa da START POINT Summit em Braga, Guimarães e Online.</p>
+            <p data-i18n="activities.subtitle">Atividades da START POINT em Braga, Guimarães e Online.</p>
           </div>
           <button type="button" class="btn btn-primary btn-sm" data-i18n="common.submitProject" onclick="app.openIdeaModal()">Submeter projeto</button>
         </div>
@@ -426,7 +403,7 @@
         <div class="container section-lead-row">
           <div>
             <h2 data-i18n="trainings.title">Formações</h2>
-            <p data-i18n="trainings.subtitle">START POINT Academy 2.0 (PAO 2027): formações internas, externas e sessões inclusivas com caução simbólica devolvida após presença validada via QR.</p>
+            <p data-i18n="trainings.subtitle">Formações internas, externas e sessões inclusivas da START POINT Academy.</p>
           </div>
         </div>
       </div>
@@ -509,11 +486,11 @@
 
           <div class="section-header">
             <div>
-              <h3 class="section-title" data-i18n="gip.services.title">Serviços de apoio à carreira</h3>
-              <p class="section-subtitle" data-i18n="gip.services.subtitle">Acompanhamento prático disponível nos campi de Gualtar e Azurém.</p>
+              <h3 class="section-title" data-i18n="gip.services.title">Serviços e atividades</h3>
+              <p class="section-subtitle" data-i18n="gip.services.subtitle">Acompanhamento prático em Gualtar, em Azurém e online. Escolhe uma sessão e inscreve-te.</p>
             </div>
           </div>
-          <div class="service-grid mb-6" id="gip-services-grid"></div>
+          <div class="activities-grid mb-6" id="gip-activities-grid"></div>
 
           <div class="section-header">
             <div>
@@ -528,14 +505,6 @@
             </div>
           </div>
           <div class="team-grid mb-6" id="gip-team-grid"></div>
-
-          <div class="section-header">
-            <div>
-              <h3 class="section-title" data-i18n="gip.activities.title">Atividades GIP</h3>
-              <p class="section-subtitle" data-i18n="gip.activities.subtitle">Sessões ativas do gabinete e publicações geridas pelo Estúdio Admin.</p>
-            </div>
-          </div>
-          <div class="activities-grid" id="gip-activities-grid"></div>
         </div>
       </div>
     </section>
@@ -564,11 +533,11 @@
 
           <div class="section-header">
             <div>
-              <h3 class="section-title" data-i18n="liftoff.programs.title">Programas e iniciativas</h3>
+              <h3 class="section-title" data-i18n="liftoff.programs.title">Programas e atividades</h3>
               <p class="section-subtitle" data-i18n="liftoff.programs.subtitle">Percursos estruturados para transformar conhecimento académico em projetos com impacto.</p>
             </div>
           </div>
-          <div class="program-grid mb-6" id="liftoff-programs-grid"></div>
+          <div class="activities-grid mb-6" id="liftoff-activities-grid"></div>
 
           <div class="section-header">
             <div>
@@ -583,14 +552,6 @@
             </div>
           </div>
           <div class="team-grid mb-6" id="liftoff-team-grid"></div>
-
-          <div class="section-header">
-            <div>
-              <h3 class="section-title" data-i18n="liftoff.activities.title">Atividades Liftoff</h3>
-              <p class="section-subtitle" data-i18n="liftoff.activities.subtitle">Eventos, oficinas e publicações geridas pelo Estúdio Admin.</p>
-            </div>
-          </div>
-          <div class="activities-grid" id="liftoff-activities-grid"></div>
         </div>
       </div>
     </section>
@@ -642,7 +603,7 @@
         <div class="container section-lead-row">
           <div>
             <h2 data-i18n="passport.title">Passaporte Académico START POINT</h2>
-            <p data-i18n="passport.subtitle">Acompanha o teu percurso na 18.ª edição através das etapas concluídas e das presenças validadas em stands.</p>
+            <p data-i18n="passport.subtitle">Acompanha o teu percurso através das etapas concluídas e das presenças validadas em stands.</p>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="passport-enable-notif-btn" data-i18n="passport.enableNotif" onclick="app.enableDesktopNotifications()">Ativar notificações no PC</button>
         </div>
@@ -714,15 +675,9 @@
             <div class="privileges-grid" id="privileges-grid"></div>
           </div>
 
-          <div class="two-col-grid">
-            <div class="panel-card">
+          <div class="panel-card">
               <h3 data-i18n="passport.facts.title">Resumo da 18.ª edição</h3>
               <div id="edition-facts-list"></div>
-            </div>
-            <div class="panel-card">
-              <h3 data-i18n="passport.schools.title">Adesão por unidade orgânica (UMinho)</h3>
-              <div id="engagement-schools"></div>
-            </div>
           </div>
           </div>
         </div>
@@ -740,8 +695,8 @@
       <div class="page-banner banner-brand">
         <div class="container section-lead-row">
           <div>
-            <h2 data-i18n="companies.title">Entidades e Parceiros Presentes</h2>
-            <p data-i18n="companies.subtitle">Diretório estruturado das empresas e incubadoras presentes na START POINT Summit.</p>
+            <h2 data-i18n="companies.title">Entidades e Parceiros</h2>
+            <p data-i18n="companies.subtitle">Diretório das empresas e incubadoras ligadas à START POINT.</p>
           </div>
           <button type="button" class="btn btn-primary btn-sm" data-i18n="companies.registerBtn" onclick="app.openEmployerModal()">Inscrever empresa</button>
         </div>
@@ -894,7 +849,7 @@
             <span class="footer-brand-sep" aria-hidden="true"></span>
             <img src="assets/images/logo-aauminho.png" alt="AAUMinho" class="cobrand-logo-img" width="36" height="36">
           </div>
-          <span data-i18n="footer.bottom.org">START POINT, Associação Académica da Universidade do Minho (2026)</span>
+          <span data-i18n="footer.bottom.org">START POINT, Associação Académica da Universidade do Minho (2027)</span>
         </div>
         <div class="footer-legal-links">
           <a href="termos.html" data-i18n="footer.bottom.terms">Termos</a>
@@ -992,7 +947,7 @@
           </div>
           <div class="form-group">
             <label for="reg-age" data-i18n="authModal.reg.ageLabel">Idade *</label>
-            <input type="number" id="reg-age" class="form-control" min="18" max="100" placeholder="21" required>
+            <input type="number" id="reg-age" class="form-control" min="17" max="100" placeholder="21" required>
           </div>
         </div>
         <div class="form-grid-2">
@@ -1050,7 +1005,7 @@
             </div>
             <div class="form-group">
               <label for="gon-age" data-i18n="authModal.reg.ageLabel">Idade *</label>
-              <input type="number" id="gon-age" class="form-control" min="18" max="100" placeholder="21" required>
+              <input type="number" id="gon-age" class="form-control" min="17" max="100" placeholder="21" required>
             </div>
           </div>
           <div class="form-grid-2">

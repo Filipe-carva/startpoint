@@ -1,5 +1,7 @@
 'use strict';
 
+const EMAIL_IMAGES = require('./_email-images');
+
 const DEFAULT_FIREBASE_API_KEY = 'AIzaSyAjb3sOsOV7zJmcqW77iJpELMbO9avdHnM';
 const DEFAULT_FIREBASE_PROJECT_ID = 'aauminho-c0262';
 const DEFAULT_MAIL_FROM = 'START POINT AAUMinho <onboarding@resend.dev>';
@@ -21,6 +23,24 @@ function parseBody(req) {
     return JSON.parse(req.body);
   }
   return {};
+}
+
+// Troca as imagens da assinatura (/assets/email/*.png) por anexos embutidos,
+// para aparecerem mesmo quando o programa de email bloqueia imagens externas.
+function embedSignatureImages(html) {
+  const used = new Set();
+  const out = html.replace(/src="https?:\/\/[^"\s]+\/assets\/email\/([a-z]+)\.png"/g, (match, name) => {
+    if (!Object.prototype.hasOwnProperty.call(EMAIL_IMAGES, name)) return match;
+    used.add(name);
+    return `src="cid:startpoint-${name}"`;
+  });
+  const attachments = Array.from(used).map((name) => ({
+    filename: `startpoint-${name}.png`,
+    content: EMAIL_IMAGES[name],
+    content_type: 'image/png',
+    content_id: `startpoint-${name}`
+  }));
+  return { html: out, attachments };
 }
 
 function extractBearerToken(req) {
@@ -190,7 +210,7 @@ module.exports = async (req, res) => {
     return sendJson(res, 503, {
       ok: false,
       errorCode: 'email-provider-not-configured',
-      message: 'Configura RESEND_API_KEY nas variáveis de ambiente da Vercel.'
+      message: 'Configura RESEND_API_KEY nas variáveis de ambiente do alojamento.'
     });
   }
 
@@ -200,7 +220,11 @@ module.exports = async (req, res) => {
     to: [normalizedTo],
     subject
   };
-  if (html) emailPayload.html = html;
+  if (html) {
+    const embedded = embedSignatureImages(html);
+    emailPayload.html = embedded.html;
+    if (embedded.attachments.length) emailPayload.attachments = embedded.attachments;
+  }
   if (text) emailPayload.text = text;
 
   try {

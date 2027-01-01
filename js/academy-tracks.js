@@ -1,4 +1,4 @@
-// Modulo START POINT Academy 2.0 (PAO 2027) e logica de caucao simbolica devolvida mediante presenca
+// Modulo START POINT Academy e logica de caucao simbolica devolvida mediante presenca
 (function initAcademyTracks(global) {
   'use strict';
 

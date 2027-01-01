@@ -30,6 +30,14 @@
   --grad-footer-gip: linear-gradient(160deg, #1a945f 0%, #106b43 48%, #0a422a 100%);
   --grad-footer-liftoff: linear-gradient(160deg, #0095d6 0%, #006896 48%, #003e5c 100%);
 
+  /* Mobile Navigation Drawer Gradients: the same silk colours as the open page (purple, GIP green, Liftoff blue) */
+  --grad-drawer-brand: radial-gradient(ellipse 130% 52% at 18% 0%, var(--color-silk-deep) 0%, var(--color-silk-mid) 42%, var(--color-silk-soft) 72%, var(--color-silk-clear) 100%), radial-gradient(ellipse 130% 46% at 70% 100%, var(--color-silk-deep) 0%, var(--color-silk-mid) 40%, var(--color-silk-soft) 70%, var(--color-silk-clear) 100%), linear-gradient(180deg, var(--color-silk-mist) 0%, var(--color-surface) 100%);
+  --grad-drawer-gip: radial-gradient(ellipse 130% 52% at 18% 0%, var(--color-gip-silk-deep) 0%, var(--color-gip-silk-mid) 42%, var(--color-gip-silk-soft) 72%, var(--color-silk-clear) 100%), radial-gradient(ellipse 130% 46% at 70% 100%, var(--color-gip-silk-deep) 0%, var(--color-gip-silk-mid) 40%, var(--color-gip-silk-soft) 70%, var(--color-silk-clear) 100%), linear-gradient(180deg, var(--color-gip-silk-mist) 0%, var(--color-gip-surface) 100%);
+  --grad-drawer-liftoff: radial-gradient(ellipse 130% 52% at 18% 0%, var(--color-liftoff-silk-deep) 0%, var(--color-liftoff-silk-mid) 42%, var(--color-liftoff-silk-soft) 72%, var(--color-silk-clear) 100%), radial-gradient(ellipse 130% 46% at 70% 100%, var(--color-liftoff-silk-deep) 0%, var(--color-liftoff-silk-mid) 40%, var(--color-liftoff-silk-soft) 70%, var(--color-silk-clear) 100%), linear-gradient(180deg, var(--color-liftoff-silk-mist) 0%, var(--color-liftoff-surface) 100%);
+
+  /* Mobile browser bar colour (meta theme-color), switched per theme in main.css */
+  --color-theme-bar: #362b70;
+
   /* Shadows */
   --shadow-btn: 0 6px 18px rgba(54, 43, 112, 0.22);
 
