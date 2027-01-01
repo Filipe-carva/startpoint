@@ -2697,6 +2697,9 @@
     try {
       const saved = await FS.submitCommunityTestimonial({
         author: state.user.name,
+        authorUid: state.user.uid || '',
+        avatar: state.user.photoUrl || '',
+        avatarKind: 'person',
         role,
         category,
         quote,
@@ -2705,6 +2708,9 @@
       state.testimonials.unshift(saved || {
         id: 'tst-' + Date.now(),
         author: state.user.name,
+        authorUid: state.user.uid || '',
+        avatar: state.user.photoUrl || '',
+        avatarKind: 'person',
         role,
         category,
         quote,
